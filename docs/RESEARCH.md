@@ -168,7 +168,10 @@ No hash and no nonce are used, and it costs nothing.
   that, the *same signed bytes* are accepted [community].
 - **Receiving only USDC does NOT create the account.** We found a real USDC recipient on
   chain with 0 native balance, nonce 0 and `isExist = false`. A customer who only used the
-  Circle USDC faucet would still be refused.
+  Circle USDC faucet would still be refused. Control check: accounts that hold native coin
+  (`0x6479…8190` and `0x…dEaD`) both report `isExist = true`, so the field behaves as
+  expected. Only one USDC-only sample was found before a wider log scan timed out on the
+  public RPC's rate limit.
 - Untested: whether a **0-value** native transfer, or a tiny one like 1 wei, creates the
   account. A 1-wei touch almost certainly does (any non-empty balance means the account
   exists). Testing it needs a funded key → Phase 1, first thing.
