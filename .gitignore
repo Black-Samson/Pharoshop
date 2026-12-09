@@ -1,0 +1,26 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keystore/
+wallets/
+
+# Node / build output
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/*/dry-run/
+contracts/broadcast/**/run-latest.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
