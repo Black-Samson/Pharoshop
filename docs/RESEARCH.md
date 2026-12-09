@@ -331,3 +331,23 @@ The official rules win over everything above. Where they differ:
 **Gaps in the pasted rules:** the numbering jumps from §5 to §7 (no §6), and the heading
 of boundary group B was not captured. Worth re-checking the Notion page for a missing
 section (it could hold the funding process or the deadline).
+
+---
+
+## 9. Where to get Atlantic PHRS (checked 9 Dec 2026)
+
+**No official Atlantic faucet link was found.**
+
+- **Starter kit:** says "Claim once from the Atlantic faucet" but gives no URL.
+- **Official rules:** list no faucet.
+- **docs.pharos.xyz:**
+  - The [Atlantic Testnet page](https://docs.pharos.xyz/getting-started/network/atlantic-testnet.md) lists RPC, WSS (`wss://atlantic.dplabs-internal.com`), explorer and rate limits, but no faucet.
+  - `/network-overview/faucet` is a 404.
+  - "[Get PROS Gas](https://docs.pharos.xyz/getting-started/get-pros-gas.md)" is for **mainnet** PROS (port.pharos.xyz), not testnet.
+- **[Alchemy's Atlantic page](https://www.alchemy.com/rpc/pharos-atlantic):** confirms chain 688689 / PHRS and offers an RPC endpoint (`https://pharos-atlantic.g.alchemy.com/v2/<key>`, free account), but no faucet.
+- **[OKX Wallet's Pharos faucet campaign](https://web3.okx.com/learn/exploring-pharos-testnet-faucet-web3-opportunities):** ran 13 Jun – 13 Jul 2025 and has ended.
+- **Third-party "faucet bots"** on GitHub: unofficial. Don't use them; they ask for wallet keys.
+
+The way to get PHRS is to ask on the official Discord (https://discord.com/invite/pharos, the support channel named in the rules). Any PHRS received activates the wallet (80004 rule).
+
+**Side finding:** docs.pharos.xyz's [x402 Atlantic guide](https://docs.pharos.xyz/developer-guide/x402/x402-atlantic-testnet.md) uses a different test USDC, `0xE0BE08c77f415F577A1B3A9aD7a1Df1479564ec8`. We keep Circle's `0xcfC8…Fc8B` (verified in §3). Check the other one on chain before Phase 1 in case it's the one Pharos expects.
