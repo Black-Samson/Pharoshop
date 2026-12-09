@@ -1,0 +1,15 @@
+{
+  "name": "pharoshop",
+  "private": true,
+  "type": "module",
+  "description": "Shop-pays-gas checkout on Pharos Atlantic using native sponsored transactions (0x53)",
+  "scripts": {
+    "warmup": "node --env-file=.env scripts/warmup.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "viem": "^2.58.10"
+  }
+}
