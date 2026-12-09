@@ -305,3 +305,29 @@ All reads used the public RPC with viem 2.x scripts kept outside the repo. Calls
 - `eth_sendRawTransaction` with one throwaway, unfunded 0x53 (refused with 80004)
 
 These scripts become `sdk/` and `scripts/` code in Phase 1.
+
+---
+
+## 8. Check against the official rules (added 9 Dec 2026, after `docs/CHALLENGE.md` was filled in)
+
+The official rules win over everything above. Where they differ:
+
+| Topic | Before (research / old CLAUDE.md) | Official rules | Result |
+|---|---|---|---|
+| Gas token | Kit said PROS; community said PHRS | **PHRS** is the testnet gas token. Rewards are paid in PROS. | Resolved: use PHRS. The kit is wrong on this. |
+| Version | Kit: Atlantic v0.19.0 | "Campaign technical baseline v18.0" | Mismatch, unexplained. All our facts were read from the live chain, so they hold for whatever runs now. |
+| "Core challenge sponsor" | Kit: quota exercises on ChallengeSponsor `0xfa21…431B` | Rules name **`0x78e4…dA66`** (the kit's TargetedSponsor) as core sponsor. ChallengeSponsor isn't mentioned. | Use the rules' addresses. We don't send through either one anyway (our own sponsor). |
+| Starter kit official? | Unconfirmed | Rules mention a "Quickstart" but link no repo | **Still unconfirmed.** Use it only as a reference. |
+| Vault funding for a self-deployed sponsor | Kit: "apply to the organizer with your public source repository" | **Rules don't say.** Base-round participants share TargetedSponsor and a sponsor funding pool. Self-deployed sponsors are allowed "with equivalent test roles". | Ask on the official Discord. Fallback: the owner collects ≥ 21 PHRS. Without ≥ 20 PHRS locked, even declines naming our sponsor are refused before inclusion, so no boundary receipts are possible. |
+| Required evidence | Kit: 2 boundaries, one may be a preflight decision | **On-chain receipts for at least two boundary cases**, boundary-verification script, Account B control tx, initial account + quota snapshots, fee-attribution write-up (balances, receipts, settlement). Vault deltas alone aren't enough. | §5 row "other can be a reproducible preflight decision" is **superseded**: all boundaries need receipts. We plan ≥ 3. |
+| Judging | 40/25/20/15 weights (community) | Three criteria, no weights: practical engineering value, boundary verification, reproducibility | Weights removed from CLAUDE.md. |
+| Tracks | "Track 2 = integration tooling" | T1 willPay policy; T2 preflight guard / diagnostics / pool monitor; T3 minimal gasless app or agent loop | We stay on **Track 1**. The app is the reusable demo. |
+| Test accounts | Planned a separate funded "attacker" wallet and throwaway customers | A/B/C are assigned at registration, pre-activated, with a small diagnostic gas balance. **"Creating extra wallets" earns no credit.** Reviewers rerun with **fresh accounts**. | No extra wallets. Declined txs come from A (its own limits) and C (zero quota). Scripts read keys from `.env`. The unfunded throwaway key from §2 #9 was a one-off probe; it isn't part of the submission. |
+| "Customer has 0 PHRS" | Proof step "customer PHRS stays 0" | A/B/C hold diagnostic PHRS. Fee attribution must use balances, receipts and settlement. | Prove "never pays gas" with sender balance delta = 0 per approved tx. |
+| Activation / onboarding | Planned on-chain `onboard()` invite | Rules: "your address must be activated once on-chain", plus Track 1 suggests "off-chain authorization vouchers through payerData" | Invite replaced by a **shop-signed voucher in `payerData`**. It also covers the boundary "C claims A's identity through payerData". |
+| Quota resets | Our design: daily per-customer limits | "Allocated quotas are fixed for the round, with no dynamic top-ups or resets" | This applies to the organizers' shared pool, not to our own sponsor. Daily limits in our contract are fine, but the README must say they belong to PharoShop. |
+| Fee rules | — | Rules §2 confirm: approved → sponsor pays; app revert after approval → uses quota, payer pays; included rejection → **may charge the sender** | Matches §2 "new facts" 1. Our tests must show all three distinctions. |
+
+**Gaps in the pasted rules:** the numbering jumps from §5 to §7 (no §6), and the heading
+of boundary group B was not captured. Worth re-checking the Notion page for a missing
+section (it could hold the funding process or the deadline).
