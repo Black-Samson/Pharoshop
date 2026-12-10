@@ -1,0 +1,50 @@
+{
+  "label": "initial",
+  "takenAt": "2026-12-10T09:07:24.000Z",
+  "chainId": 688689,
+  "blockNumber": 34307453,
+  "blockHash": "0xf68019f02576a479e5898905c891f98b59bc0bd8a86f62b07e8272f616bcdddf",
+  "usdcToken": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
+  "notes": "activated = eth_getProof(address).isExist at this block. Addresses only; no keys.",
+  "accounts": [
+    {
+      "role": "A",
+      "purpose": "customer with quota; boundary tests",
+      "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+      "activated": true,
+      "phrsWei": "19979000000000000",
+      "phrs": "0.019979",
+      "nonce": 1,
+      "usdcUnits": "0",
+      "usdc": "0"
+    },
+    {
+      "role": "B",
+      "purpose": "control customer; one clean sponsored payment",
+      "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+      "activated": true,
+      "phrsWei": "19979000000000000",
+      "phrs": "0.019979",
+      "nonce": 1,
+      "usdcUnits": "0",
+      "usdc": "0"
+    },
+    {
+      "role": "C",
+      "purpose": "zero-quota stranger; never given a voucher",
+      "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+      "activated": true,
+      "phrsWei": "19979000000000000",
+      "phrs": "0.019979",
+      "nonce": 1,
+      "usdcUnits": "0",
+      "usdc": "0"
+    }
+  ],
+  "skipped": [
+    {
+      "envKey": "OWNER_PRIVATE_KEY",
+      "reason": "empty in .env"
+    }
+  ]
+}
