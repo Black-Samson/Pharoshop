@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Shop-pays-gas checkout on Pharos Atlantic using native sponsored transactions (0x53)",
   "scripts": {
-    "warmup": "node --env-file=.env scripts/warmup.mjs"
+    "warmup": "node --env-file=.env scripts/warmup.mjs",
+    "snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs"
   },
   "engines": {
     "node": ">=22"
