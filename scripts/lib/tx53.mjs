@@ -32,7 +32,8 @@ const addr = (a) => (a ? getAddress(a).toLowerCase() : '0x');
 export const txUrl = (h) => `${EXPLORER}/tx/${h}`;
 
 export function makeClient(rpcUrl = DEFAULT_RPC) {
-  return createPublicClient({ transport: http(rpcUrl) });
+  // The public Atlantic RPC sometimes takes ~20 s on a cold first request; viem's default is 10 s.
+  return createPublicClient({ transport: http(rpcUrl, { timeout: 45_000 }) });
 }
 
 /** The 11 unsigned fields, in spec order. */
