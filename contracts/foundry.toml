@@ -22,3 +22,8 @@ fail_on_revert = false
 
 [fmt]
 line_length = 110
+
+[lint]
+# Daily quota windows use block.timestamp on purpose (see docs/RESEARCH.md §5): a day rollover only
+# loosens limits, so a validator nudging the timestamp cannot make a sponsored payment unsafe.
+exclude_lints = ["block-timestamp"]
