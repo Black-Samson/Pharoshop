@@ -88,7 +88,10 @@ contract WillPayFuzzTest is BaseTest {
         vm.prank(customerA);
         (bool ok, bytes4 reason,,) = sponsor.checkPayment(ctx);
         assertFalse(ok);
-        assertTrue(reason == PharoShopSponsor.BadVoucher.selector || reason == PharoShopSponsor.VoucherExpired.selector);
+        assertTrue(
+            reason == PharoShopSponsor.BadVoucher.selector
+                || reason == PharoShopSponsor.VoucherExpired.selector
+        );
         _expectRefused(ctx, reason);
     }
 

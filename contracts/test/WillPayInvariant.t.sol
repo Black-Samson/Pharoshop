@@ -44,7 +44,9 @@ contract SponsorHandler is Test {
     // ---------------------------------------------------------------------------------------------
 
     /// A or B asks for a sponsored pay or activate at a random shop with a random gas limit and fee.
-    function customerRequest(uint256 who, uint256 shop, bool wantActivate, uint64 gasLimit, uint256 fee) external {
+    function customerRequest(uint256 who, uint256 shop, bool wantActivate, uint64 gasLimit, uint256 fee)
+        external
+    {
         address customer = who % 2 == 0 ? customerA : customerB;
         uint256 shopId = shop % 2 == 0 ? shopA : shopB;
         gasLimit = uint64(bound(gasLimit, 0, uint256(gasCap) * 2));
