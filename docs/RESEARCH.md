@@ -351,3 +351,40 @@ section (it could hold the funding process or the deadline).
 The way to get PHRS is to ask on the official Discord (https://discord.com/invite/pharos, the support channel named in the rules). Any PHRS received activates the wallet (80004 rule).
 
 **Side finding:** docs.pharos.xyz's [x402 Atlantic guide](https://docs.pharos.xyz/developer-guide/x402/x402-atlantic-testnet.md) uses a different test USDC, `0xE0BE08c77f415F577A1B3A9aD7a1Df1479564ec8`. We keep Circle's `0xcfC8…Fc8B` (verified in §3). Check the other one on chain before Phase 1 in case it's the one Pharos expects.
+
+## 10. Contract build facts (added 10 Dec 2026, Phase 3)
+
+**EVM version: Atlantic runs Cancun opcodes.** We ran tiny bytecode through `eth_call` with a
+state override (code placed at an unused address) on the public RPC:
+
+| Probe | Result |
+|---|---|
+| Control: return 1 | `0x…01` ✔ |
+| Control: `INVALID` (0xfe) | error "encounter instruction INVALID or SELFDESTRUCT(not supported now) or CALLCODE(invalid in AntChainBase)" ✔ (the probe method can fail) |
+| `PUSH0` (Shanghai) | works |
+| `MCOPY` (Cancun) | works, copied value read back correctly |
+| `TSTORE`/`TLOAD` (Cancun) | works, stored 1 read back as 1 |
+
+So `contracts/foundry.toml` uses `evm_version = "cancun"` with solc 0.8.30. Note the error text:
+**`SELFDESTRUCT` and `CALLCODE` are not supported** on Atlantic; our contract and OpenZeppelin
+v5.7 use neither. A contract-creation `eth_call` (no `to`) returned `0x` for every probe, so that
+style of probe tells you nothing here; use a state override.
+
+**Gas measured in Foundry tests** (Ethereum gas schedule; recheck with `eth_estimateGas` on
+Atlantic in Phase 4, which can differ):
+
+| Part of a sponsored tx | Gas (max seen) |
+|---|---|
+| `willPay`, approval (first write of both quota slots) | ~96,000 |
+| `willPay`, refusal | ~26,000 |
+| `activate` body (with `permit`) | ~87,000 |
+| `pay` body (USDC `transferFrom`) | ~59,000 |
+
+`willPay` gas comes out of the transaction's own `gasLimit`, so a sponsored `activate` needs about
+21,000 + calldata + 96,000 + 87,000 ≈ 210,000 gas and a `pay` about 180,000. The constructor cap
+for tests is 300,000; set the real `gasLimitCap` from Atlantic estimates × 1.2.
+
+**Gas refund ("fair accounting"): not built (fallback taken).** It needs the on-chain probe of
+`tx.gasprice` / `gasleft()` inside a 0x53 body (§4c), which needs a funded owner wallet. The
+contract reserves the worst case (`gasLimit × maxFeePerGas`) against the shop budget. With a tight
+gas cap and fee fixed at 1 gwei, the over-reservation is the gap between `gasLimit` and `gasUsed`.
