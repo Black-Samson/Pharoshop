@@ -1,12 +1,23 @@
 {
   "label": "initial",
-  "takenAt": "2026-12-10T09:07:24.000Z",
+  "takenAt": "2026-12-10T09:22:35.000Z",
   "chainId": 688689,
-  "blockNumber": 34307453,
-  "blockHash": "0xf68019f02576a479e5898905c891f98b59bc0bd8a86f62b07e8272f616bcdddf",
+  "blockNumber": 34308510,
+  "blockHash": "0x1bfed9604f254a9769e8ccbfe978c0dd83fd9165238100ef115728a12b6baa04",
   "usdcToken": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
   "notes": "activated = eth_getProof(address).isExist at this block. Addresses only; no keys.",
   "accounts": [
+    {
+      "role": "owner",
+      "purpose": "deploys PharoShopSponsor, owns Shop A and Shop B, signs vouchers",
+      "address": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+      "activated": false,
+      "phrsWei": "0",
+      "phrs": "0",
+      "nonce": 0,
+      "usdcUnits": "0",
+      "usdc": "0"
+    },
     {
       "role": "A",
       "purpose": "customer with quota; boundary tests",
@@ -41,10 +52,5 @@
       "usdc": "0"
     }
   ],
-  "skipped": [
-    {
-      "envKey": "OWNER_PRIVATE_KEY",
-      "reason": "empty in .env"
-    }
-  ]
+  "skipped": []
 }
