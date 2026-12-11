@@ -30,3 +30,7 @@ proof/rehearsal/
 
 # Your own proof runs (npm run verify -- --out runs/<name>)
 runs/
+
+# Private working notes, kept locally only
+CLAUDE.md
+PROMPTS.md

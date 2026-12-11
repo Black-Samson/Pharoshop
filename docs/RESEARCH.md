@@ -79,6 +79,8 @@ We computed the selector ourselves with viem: `0x1e0cf379` ✔ [chain/offline].
 
 ## 2. Every "Technical fact" in CLAUDE.md, checked
 
+> `CLAUDE.md` was our internal project brief (kept locally, not in the repository). Its verified facts are summarised in the README and in this file.
+
 | # | Claim in CLAUDE.md | Verdict | Evidence |
 |---|---|---|---|
 | 1 | Chain ID 688689 | **Confirmed** | [chain] |
