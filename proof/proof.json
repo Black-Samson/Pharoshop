@@ -813,6 +813,448 @@
         ]
       },
       "complete": true
+    },
+    "boundaries": {
+      "steps": [
+        {
+          "stage": "boundaries",
+          "id": "S1",
+          "from": "A",
+          "expect": "Approved",
+          "label": "A run(1): approved baseline",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 7,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c",
+          "preview": {
+            "decision": "Approved",
+            "reserveWei": "100000000000000",
+            "remainingWei": "20000000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c",
+          "block": "34394019",
+          "receipt": {
+            "type": "0x53",
+            "status": "success",
+            "gasUsed": "34266",
+            "effectiveGasPrice": "1000000000",
+            "fee": "34266000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19596807000000000",
+            "afterWei": "19596807000000000",
+            "deltaWei": "0"
+          },
+          "quota": {
+            "beforeWei": "20000000000000000",
+            "afterWei": "19900000000000000",
+            "deltaWei": "-100000000000000"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409996026564000000000",
+            "afterWei": "409995992298000000000",
+            "deltaWei": "-34266000000000"
+          },
+          "settlement": {
+            "txsInBlock": 2,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c",
+                "from": "0xadfa0cfc692c638df3ea730fef2b2d0c07359f8c",
+                "status": "success",
+                "gasUsed": "34266",
+                "fee": "34266000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": {
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "7",
+            "reservedWei": "100000000000000",
+            "remainingWei": "19900000000000000"
+          },
+          "outcome": "approved",
+          "paidBy": "sponsor (ChallengeSponsor vault)",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "boundaries",
+          "id": "S2",
+          "from": "C",
+          "expect": "InsufficientBudget",
+          "label": "BOUNDARY identity: C run(1) with payerData claiming to be A",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 5,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x000000000000000000000000adfa0cfc692c638df3ea730fef2b2d0c07359f8c"
+          },
+          "hash": "0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc",
+          "preview": {
+            "decision": "InsufficientBudget",
+            "reserveWei": "100000000000000",
+            "remainingWei": "0"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc",
+          "block": "34394030",
+          "receipt": {
+            "type": "0x53",
+            "status": "reverted",
+            "gasUsed": "28980",
+            "effectiveGasPrice": "1000000000",
+            "fee": "28980000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "C",
+            "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "beforeWei": "16179857000000000",
+            "afterWei": "16150877000000000",
+            "deltaWei": "-28980000000000"
+          },
+          "quota": {
+            "beforeWei": "0",
+            "afterWei": "0",
+            "deltaWei": "0"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409995992298000000000",
+            "afterWei": "409995992298000000000",
+            "deltaWei": "0"
+          },
+          "settlement": {
+            "txsInBlock": 1,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc",
+                "from": "0xf1b859a703177ca6eaba8c46d68a5fb52cdf9ecc",
+                "status": "reverted",
+                "gasUsed": "28980",
+                "fee": "28980000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": null,
+          "outcome": "declined",
+          "paidBy": "sender",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "boundaries",
+          "id": "S3",
+          "from": "A",
+          "expect": "WrongSelector",
+          "label": "BOUNDARY call isolation: A calls ping() instead of run()",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 8,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0x5c36b186",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803",
+          "preview": {
+            "decision": "WrongSelector",
+            "reserveWei": "0",
+            "remainingWei": "19900000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803",
+          "block": "34394043",
+          "receipt": {
+            "type": "0x53",
+            "status": "reverted",
+            "gasUsed": "27983",
+            "effectiveGasPrice": "1000000000",
+            "fee": "27983000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19596807000000000",
+            "afterWei": "19568824000000000",
+            "deltaWei": "-27983000000000"
+          },
+          "quota": {
+            "beforeWei": "19900000000000000",
+            "afterWei": "19900000000000000",
+            "deltaWei": "0"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409995992298000000000",
+            "afterWei": "409995992298000000000",
+            "deltaWei": "0"
+          },
+          "settlement": {
+            "txsInBlock": 1,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803",
+                "from": "0xadfa0cfc692c638df3ea730fef2b2d0c07359f8c",
+                "status": "reverted",
+                "gasUsed": "27983",
+                "fee": "27983000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": null,
+          "outcome": "declined",
+          "paidBy": "sender",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "boundaries",
+          "id": "S4",
+          "from": "A",
+          "expect": "GasLimitTooHigh",
+          "label": "BOUNDARY gas cap: A run(1) with gasLimit 300,001",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 9,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "300001",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346",
+          "preview": {
+            "decision": "GasLimitTooHigh",
+            "reserveWei": "0",
+            "remainingWei": "19900000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346",
+          "block": "34394054",
+          "receipt": {
+            "type": "0x53",
+            "status": "reverted",
+            "gasUsed": "28318",
+            "effectiveGasPrice": "1000000000",
+            "fee": "28318000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19568824000000000",
+            "afterWei": "19540506000000000",
+            "deltaWei": "-28318000000000"
+          },
+          "quota": {
+            "beforeWei": "19900000000000000",
+            "afterWei": "19900000000000000",
+            "deltaWei": "0"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409995992298000000000",
+            "afterWei": "409995992298000000000",
+            "deltaWei": "0"
+          },
+          "settlement": {
+            "txsInBlock": 1,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346",
+                "from": "0xadfa0cfc692c638df3ea730fef2b2d0c07359f8c",
+                "status": "reverted",
+                "gasUsed": "28318",
+                "fee": "28318000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": null,
+          "outcome": "declined",
+          "paidBy": "sender",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "boundaries",
+          "id": "S5",
+          "from": "A",
+          "expect": "NonZeroValue",
+          "label": "BOUNDARY value: A run(1) sending 1 wei",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 10,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "1",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a",
+          "preview": {
+            "decision": "NonZeroValue",
+            "reserveWei": "0",
+            "remainingWei": "19900000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a",
+          "block": "34394065",
+          "receipt": {
+            "type": "0x53",
+            "status": "reverted",
+            "gasUsed": "27399",
+            "effectiveGasPrice": "1000000000",
+            "fee": "27399000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19540506000000000",
+            "afterWei": "19513107000000000",
+            "deltaWei": "-27399000000000"
+          },
+          "quota": {
+            "beforeWei": "19900000000000000",
+            "afterWei": "19900000000000000",
+            "deltaWei": "0"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409995992298000000000",
+            "afterWei": "409995992298000000000",
+            "deltaWei": "0"
+          },
+          "settlement": {
+            "txsInBlock": 2,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a",
+                "from": "0xadfa0cfc692c638df3ea730fef2b2d0c07359f8c",
+                "status": "reverted",
+                "gasUsed": "27399",
+                "fee": "27399000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": null,
+          "outcome": "declined",
+          "paidBy": "sender",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "boundaries",
+          "id": "S6",
+          "from": "A",
+          "expect": "Approved",
+          "appRevert": true,
+          "label": "A run(0): approved, then ReferenceApp reverts (ZeroInput)",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 11,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2",
+          "preview": {
+            "decision": "Approved",
+            "reserveWei": "100000000000000",
+            "remainingWei": "19900000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2",
+          "block": "34394079",
+          "receipt": {
+            "type": "0x53",
+            "status": "reverted",
+            "gasUsed": "34233",
+            "effectiveGasPrice": "1000000000",
+            "fee": "34233000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19513107000000000",
+            "afterWei": "19513107000000000",
+            "deltaWei": "0"
+          },
+          "quota": {
+            "beforeWei": "19900000000000000",
+            "afterWei": "19800000000000000",
+            "deltaWei": "-100000000000000"
+          },
+          "bQuotaAtBlockWei": "10000000000000000",
+          "vault": {
+            "beforeWei": "409995992298000000000",
+            "afterWei": "409995958065000000000",
+            "deltaWei": "-34233000000000"
+          },
+          "settlement": {
+            "txsInBlock": 1,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2",
+                "from": "0xadfa0cfc692c638df3ea730fef2b2d0c07359f8c",
+                "status": "reverted",
+                "gasUsed": "34233",
+                "fee": "34233000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": {
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "11",
+            "reservedWei": "100000000000000",
+            "remainingWei": "19800000000000000"
+          },
+          "outcome": "approved, app reverted",
+          "paidBy": "sponsor (ChallengeSponsor vault)",
+          "matchesExpectation": true
+        }
+      ],
+      "complete": true
     }
   },
   "snapshots": {
