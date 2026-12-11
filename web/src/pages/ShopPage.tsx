@@ -69,7 +69,7 @@ export function ShopPage({ id }: { id: bigint }) {
             <div className="num">{fmt(vault.locked)} locked of the {fmt(vault.waterLevel, 0)} required</div>
             <div className="meter-bar vault"><div style={{ width: `${Math.min(100, Number((vault.locked * 1000n) / vault.waterLevel) / 10)}%` }} /></div>
             <p className={vault.ready ? 'ok' : 'no'}>
-              {vault.ready ? 'Ready: sponsored payments are live.' : 'Not funded yet: the network won’t accept sponsored payments for this shop.'}
+              {vault.ready ? 'Ready: sponsored payments are live.' : 'Pharos requires every sponsor to lock at least 20 PHRS (refundable). This shop’s vault isn’t funded yet, so the network won’t accept sponsored payments for it.'}
             </p>
             {vault.pendingExit > 0n && <p className="no">A withdrawal of {fmt(vault.pendingExit)} is pending.</p>}
           </>
