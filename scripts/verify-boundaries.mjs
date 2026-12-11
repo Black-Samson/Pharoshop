@@ -570,12 +570,18 @@ function feeAttributionMd(all, recon, ours) {
     '| 0x53, sponsor declined | −(gasUsed × price) | 0 | sender |',
     '| 0x53, approved, then the app reverted | **0** | −(gasLimit × maxFeePerGas) | sponsor vault (quota still used) |', '');
   L.push('## Every transaction', '',
-    '| Step | What | From | Kind | Tx | Block | Status | gasUsed | Fee | Sender change | Quota change | Vault change (all 0x53 in block) | Outcome | Paid by |',
+    '| Step | What | From | Kind | Tx | Block | Status | gasUsed | Fee | Sender change | Quota change | Vault change N−1→N (settlement) | Outcome | Paid by |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const s of all) {
     const is53 = !!s.tx;
     const quota = is53 ? p(s.quota.deltaWei) : (s.decision ? `customer +${s.decision.customerUsedDelta}, shop +${p(s.decision.shopSpentDeltaWei)}` : '');
-    const vault = is53 ? `${p(s.vault.deltaWei)} (${s.settlement.items.length} tx, fees ${p(s.settlement.items.reduce((t, i) => t + BigInt(i.fee), 0n))})` : '';
+    let vault = '';
+    if (is53) {
+      const others = s.settlement.items.filter((i) => i.hash !== s.hash).length;
+      const approved = s.outcome.startsWith('approved');
+      const settles = approved ? -BigInt(s.vault.deltaWei) === BigInt(s.receipt.fee) : BigInt(s.vault.deltaWei) === 0n;
+      vault = `${p(s.vault.deltaWei)} (${others ? `+${others} other 0x53 naming the sponsor in this block` : 'only 0x53 naming the sponsor in this block'}; ${approved ? 'vault paid this fee' : 'vault paid nothing'} ${settles ? '✔' : '✘'})`;
+    }
     const outcome = s.outcome ?? (s.id === 'P1' ? 'deployed' : 'done');
     L.push(`| ${s.id} | ${s.label} | ${s.from} | ${is53 ? '0x53' : 'normal'} | ${link(s)} | ${s.block} | ${s.receipt.status} | ${s.receipt.gasUsed} | ${p(s.receipt.fee)} | ${p(s.sender.deltaWei)} | ${quota} | ${vault} | ${outcome} | ${s.paidBy} |`);
   }
