@@ -24,3 +24,6 @@ contracts/broadcast/**/run-latest.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Local rehearsal output (scripts/rehearse.mjs)
+proof/rehearsal/
