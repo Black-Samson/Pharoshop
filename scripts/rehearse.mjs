@@ -29,9 +29,10 @@ try {
   }
   console.log(`Local rehearsal chain on ${LOCAL} (chain id ${CHAIN_ID}). Copying real balances from Atlantic:`);
   for (const role of ['owner', 'A', 'B', 'C']) {
-    const bal = await atlantic.getBalance({ address: acct[role].address });
+    const real = await atlantic.getBalance({ address: acct[role].address });
+    const bal = role !== 'owner' && real === 0n ? 19_979_000_000_000_000n : real;
     await rpcRaw(LOCAL, 'anvil_setBalance', [acct[role].address, numberToHex(bal)]);
-    console.log(`  ${role.padEnd(5)} ${acct[role].address}  ${phrs(bal)}`);
+    console.log(`  ${role.padEnd(5)} ${acct[role].address}  ${phrs(bal)}${bal !== real ? '  (has 0 on Atlantic: given 0.019979 test PHRS for the rehearsal only)' : ''}`);
   }
   rmSync(OUT, { recursive: true, force: true });
   for (const stage of ['deploy', 'direct']) {
