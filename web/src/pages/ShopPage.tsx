@@ -36,9 +36,13 @@ export function ShopPage({ id }: { id: bigint }) {
 
   return (
     <div className="shop-page">
-      <div>
+      <div className="page-head">
         <h1>{shop.name}</h1>
-        <p className="small">Shop view{shop.paused ? ' · gas-free payments paused' : ''}</p>
+        <p className="small">
+          Shop dashboard{shop.paused ? ' · gas-free payments paused' : ''} ·{' '}
+          {id === 1n ? <a href="/dashboard/2">Switch to Shop B</a> : <a href="/dashboard/1">Switch to Shop A</a>} ·{' '}
+          <a href={`/shop/${id}`}>Customer view</a>
+        </p>
       </div>
 
       <section className="panel">
