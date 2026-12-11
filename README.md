@@ -173,6 +173,8 @@ npm run verify -- --out runs/mine --stage report                  # free: after-
 npm run verify-proof -- --file runs/mine/proof.json
 ```
 
+The `direct` stage can only be dry-run after a real deploy; `npm run rehearse` is how you try it beforehand.
+
 The script:
 - previews every step before sending, and stops at the first surprise;
 - keeps at least 0.01 PHRS in every account;
