@@ -8,7 +8,8 @@
     "snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs",
     "build:contracts": "cd contracts && forge build",
     "verify": "node --env-file=.env scripts/verify-boundaries.mjs",
-    "rehearse": "node --env-file=.env scripts/rehearse.mjs"
+    "rehearse": "node --env-file=.env scripts/rehearse.mjs",
+    "verify-proof": "node scripts/verify-proof.mjs"
   },
   "engines": {
     "node": ">=22"
