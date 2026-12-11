@@ -1,6 +1,6 @@
 # On-chain proof plan (PHRS budget)
 
-Status: **carried out on 10 Dec 2026** (approved by the owner, run stage by stage). Results: `proof/PROOF.md` and `proof/FEE_ATTRIBUTION.md`.
+Status: **carried out on 11 Dec 2026 (blocks 34393087–34394324, 07:39–07:55 UTC)** (approved by the owner, run stage by stage). Results: `proof/PROOF.md` and `proof/FEE_ATTRIBUTION.md`.
 
 ## Why this plan
 

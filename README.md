@@ -63,7 +63,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 If all 12 pass, `willPay` reserves `gasLimit × maxFeePerGas` from the shop's day budget, counts one action for the customer, emits `Sponsored(shopId, customer, nonce, reservedWei)` and returns `true`.
 
-## On-chain proof (Atlantic, 10 Dec 2026)
+## On-chain proof (Atlantic, 11 Dec 2026)
 
 **17 transactions, all as expected, no discrepancies.** `npm run verify-proof` re-reads every one from the chain and re-checks 124 claims (free, no keys needed).
 
