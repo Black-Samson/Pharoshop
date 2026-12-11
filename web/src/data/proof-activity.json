@@ -1,0 +1,80 @@
+{
+  "accounts": {
+    "owner": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+    "A": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+    "B": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+    "C": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC"
+  },
+  "activity": [
+    {
+      "id": "P4",
+      "label": "A asks willPay for activate at Shop A with its own pass",
+      "from": "A",
+      "shopId": "1",
+      "outcome": "approved",
+      "reason": null,
+      "hash": "0x92e7341feefdb5b031884d67bfdfba61f0f09077ce0ae2c20aba9d7da8e78848",
+      "block": "34393823"
+    },
+    {
+      "id": "P5",
+      "label": "C asks willPay for activate at Shop A carrying A's pass (identity)",
+      "from": "C",
+      "shopId": "1",
+      "outcome": "refused",
+      "reason": "BadVoucher",
+      "hash": "0xdde60a346850e0d7a08211f287280cf1228b380eb73fff15031c9fd169459636",
+      "block": "34393835"
+    },
+    {
+      "id": "P6",
+      "label": "A asks willPay for a call to USDC transfer (call isolation)",
+      "from": "A",
+      "shopId": "1",
+      "outcome": "refused",
+      "reason": "TargetNotAllowed",
+      "hash": "0xcb885da46711d3f6f29050ea92eea836c5355166fc8cf112f9ff51d3c188f58e",
+      "block": "34393848"
+    },
+    {
+      "id": "P7",
+      "label": "A asks willPay with gasLimit 300,001 (gas cap)",
+      "from": "A",
+      "shopId": "1",
+      "outcome": "refused",
+      "reason": "GasLimitTooHigh",
+      "hash": "0x9cd3dfbd7ce58041af50d8f1c9a2c30c3f979c4da1a03d98ced7119d0f6c1fd7",
+      "block": "34393862"
+    },
+    {
+      "id": "P8",
+      "label": "A asks willPay for activate at Shop B (uses Shop B's whole day budget)",
+      "from": "A",
+      "shopId": "2",
+      "outcome": "approved",
+      "reason": null,
+      "hash": "0xcfc34d941e8fd473ee050367847e8dc9ce71f2d62981920d6456e8fa76371ff8",
+      "block": "34393874"
+    },
+    {
+      "id": "P9",
+      "label": "A asks again at Shop B (shop budget)",
+      "from": "A",
+      "shopId": "2",
+      "outcome": "refused",
+      "reason": "ShopBudgetExhausted",
+      "hash": "0xceda66f96dda0da758bb32d3b4a3f80b6d385a63202d0f74cf03d75e96bf9378",
+      "block": "34393915"
+    },
+    {
+      "id": "P10",
+      "label": "A asks again at Shop A (Shop A unaffected by Shop B)",
+      "from": "A",
+      "shopId": "1",
+      "outcome": "approved",
+      "reason": null,
+      "hash": "0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526",
+      "block": "34393931"
+    }
+  ]
+}
