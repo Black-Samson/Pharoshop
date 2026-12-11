@@ -26,9 +26,9 @@ need to buy a gas token just to pay.
 |---|---|
 | Research on Pharos sponsored transactions ([docs/RESEARCH.md](docs/RESEARCH.md)) | ✅ done |
 | `PharoShopSponsor` contract + tests (89 passing: unit, fuzz, invariant) | ✅ done |
-| On-chain proof plan and PHRS budget ([docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md)) | ✅ written, waiting for approval |
-| Deploy `PharoShopSponsor` to Atlantic | ⏳ planned |
-| Boundary-verification script + on-chain proof | ⏳ planned |
+| On-chain proof plan and PHRS budget ([docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md)) | ✅ done |
+| `PharoShopSponsor` deployed to Atlantic ([`0x344d…0d2d`](https://atlantic.pharosscan.xyz/address/0x344d7d63c90c2853f293eaec7f0592a1821c0d2d)) | ✅ done (vault unfunded) |
+| Boundary-verification script + on-chain proof ([proof/PROOF.md](proof/PROOF.md), [fee attribution](proof/FEE_ATTRIBUTION.md)) | ✅ done |
 | TypeScript SDK (build, preflight and send `0x53`) | ⏳ planned |
 | Small web app (customer pay page, shop page) | ⏳ planned |
 
@@ -57,6 +57,26 @@ The contract is ready to sponsor live as soon as a vault is funded: the operator
 > (TargetedSponsor) as the "core challenge sponsor". The starter kit says TargetedSponsor has
 > no per-sender quota and isn't used for the A/B/C exercises; the A/B/C budgets live on
 > ChallengeSponsor `0xfa21…431B`, which we confirmed on chain. We use ChallengeSponsor.
+
+## On-chain proof (10 Dec 2026)
+
+All 17 transactions behaved as expected, with no discrepancies. Full table: [proof/PROOF.md](proof/PROOF.md).
+
+| Boundary (real 0x53 via ChallengeSponsor) | Tx | Result | Who paid the gas |
+|---|---|---|---|
+| A, normal sponsored call (baseline) | [0x16032d54…](https://atlantic.pharosscan.xyz/tx/0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c) | approved | sponsor (A's balance unchanged) |
+| **Identity:** C claims to be A in `payerData` | [0x33777c42…](https://atlantic.pharosscan.xyz/tx/0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc) | declined | C (sender) |
+| **Call isolation:** A calls a non-allowed function | [0xcd662b34…](https://atlantic.pharosscan.xyz/tx/0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803) | declined | A (sender) |
+| **Gas cap:** A asks for gas limit 300,001 | [0x20054c8e…](https://atlantic.pharosscan.xyz/tx/0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346) | declined | A (sender) |
+| **Value:** A sends 1 wei along | [0xb39ce173…](https://atlantic.pharosscan.xyz/tx/0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a) | declined | A (sender) |
+| App reverts after approval | [0xb6a636d0…](https://atlantic.pharosscan.xyz/tx/0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2) | approved, app reverted | sponsor (quota still used) |
+| **Account B control, last** | [0xf245b8a6…](https://atlantic.pharosscan.xyz/tx/0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567) | approved | sponsor (B's balance unchanged) |
+
+Our own `PharoShopSponsor` made the same kinds of decisions on chain in 7 direct `willPay` calls (P4–P10 in PROOF.md):
+- **approved:** A's own pass, three times
+- **refused:** C carrying A's pass (`BadVoucher`), a USDC target (`TargetNotAllowed`), gas limit 300,001 (`GasLimitTooHigh`), and Shop B's spent budget (`ShopBudgetExhausted`) while Shop A still approved
+
+Reproduce: see "How to run it" in [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md).
 
 ## Docs
 

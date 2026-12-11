@@ -1,6 +1,6 @@
 # On-chain proof plan (PHRS budget)
 
-Status: **plan only, nothing sent yet.** Written 10 Dec 2026. Waiting for the owner's OK.
+Status: **carried out on 10 Dec 2026** (approved by the owner, run stage by stage). Results: `proof/PROOF.md` and `proof/FEE_ATTRIBUTION.md`.
 
 ## Why this plan
 
