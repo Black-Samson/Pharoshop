@@ -9,7 +9,7 @@ Before recording:
   4. the README's proof table on GitHub
   5. one explorer link (S7)
 - Open a terminal in the repo with `npm run verify-proof` typed but not run.
-- Use a phone-width browser window (about 400 px wide), or your phone's screen recorder for scenes 2–3.
+- Use a full-width laptop browser window, so the checkout card (left) and the "Contract decisions" log (right) are both visible.
 
 Everything shown is real, live on Pharos Atlantic. Nothing in the video sends a transaction.
 
@@ -26,8 +26,8 @@ Everything shown is real, live on Pharos Atlantic. Nothing in the video sends a 
 
 **Show:**
 - Point at "3 of 5 free payments left today" and "Not activated with this shop yet".
-- Press **Activate with this shop**. The button turns green: "Activation approved · gas paid by Shop A".
-- Press **Check again**, then **Pay 10 USDC**. The red message reads "Activate with Shop A first…" (`NotActivated`).
+- Press **Activate with this shop**. The button turns green ("Activation approved · gas paid by Shop A"), and a green **Approved** entry appears in the log on the right.
+- Press **Check again**, then **Pay 10 USDC**. A red **Refused** entry appears: `NotActivated`, "Activate with Shop A first…".
 
 **Say:**
 > "Each customer gets a signed pass from the shop and activates once. After that, payments are gasless. Our contract, PharoShopSponsor, decides on chain which requests the shop's gas vault covers. Every button here asks the live deployed contract for its real decision. Activation: approved, and the shop would pay the gas. Paying before activating: refused, with a plain message."
@@ -37,13 +37,14 @@ Everything shown is real, live on Pharos Atlantic. Nothing in the video sends a 
 
 ## 3. Refusals (0:50–1:30)
 
-**Show:** scroll to "Try a refused request" and click each case in turn, pausing on each red message:
-1. "Someone else uses Customer A's pass": `BadVoucher`
-2. "…USDC transfer to another contract": `TargetNotAllowed`
-3. "Ask for more gas than the shop allows": `GasLimitTooHigh`
-4. "Send 1 wei of PHRS": `ValueNotAllowed`
+**Show:** click each **Try to break it** button in turn. Pause on each red log entry (rule name, plain reason, proof link):
+1. "Use another wallet's pass": `BadVoucher`
+2. "Call a different contract": `TargetNotAllowed`
+3. "Ask for too much gas": `GasLimitTooHigh`
+4. "Send PHRS along": `ValueNotAllowed`
+5. "Offer a higher gas price": `FeeTooHigh`
 
-Then switch to the Shop B tab and press **Activate with this shop**: `ShopBudgetExhausted`.
+Then switch to **Shop B** in the top bar and press **Activate with this shop**: `ShopBudgetExhausted`. Click its "Same refusal on chain (P9)" link to show the explorer.
 
 **Say:**
 > "Here's what the policy protects. A stranger copying someone else's pass: refused, because the pass is bound to one address. Asking the shop to pay gas for a different contract: refused. Inflating the gas limit, or sending value: refused. Twelve rules in total, each with a named reason the wallet can show in plain words. And each shop has its own daily budget. Shop B's is used up today, so Shop B is refused while Shop A still works. One shop can't drain another."
