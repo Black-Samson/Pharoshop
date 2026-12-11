@@ -44,6 +44,7 @@ Use the latest commit on `main` at the time you submit. Get it with `git rev-par
 Paste this (it fits a paragraph field):
 
 ```
+Submission proof: https://github.com/Black-Samson/pharoshop/blob/main/SUBMISSION_PROOF.md
 Full proof: https://github.com/Black-Samson/pharoshop/blob/main/proof/PROOF.md
 Fee attribution: https://github.com/Black-Samson/pharoshop/blob/main/proof/FEE_ATTRIBUTION.md
 

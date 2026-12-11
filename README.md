@@ -4,6 +4,8 @@
 
 Entry for the **Build Gasless on Pharos** developer challenge, **Track 1: Custom `willPay` Policy Contract**, on Pharos Atlantic Testnet (chain ID `688689`).
 
+**Submission proof (B control, boundary txs, warmup, edges): [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md)**
+
 **Live demo: [pharoshop.vercel.app](https://pharoshop.vercel.app)** · [customer pay page](https://pharoshop.vercel.app/shop/1) · [shop page](https://pharoshop.vercel.app/dashboard/1). It is read-only: every button asks the deployed contract for its real decision, and nothing is sent (see [Web app](#web-app)).
 
 > **Honest status, up front.** `PharoShopSponsor` is built, tested (89 tests) and **deployed to Atlantic**, but **its own gas vault is not funded**. A self-deployed sponsor needs about 20 PHRS locked before the network will route any sponsored transaction to it, and we only had the ~0.02 PHRS diagnostic balance of each assigned test account. So, as the challenge starter kit allows:
