@@ -5,7 +5,15 @@
   "blockNumber": 34308510,
   "blockHash": "0x1bfed9604f254a9769e8ccbfe978c0dd83fd9165238100ef115728a12b6baa04",
   "usdcToken": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
-  "notes": "activated = eth_getProof(address).isExist at this block. Addresses only; no keys.",
+  "notes": "activated = eth_getProof(address).isExist at this block. Quotas: ChallengeSponsor.remainingBudgetWei, FaucetSponsor.allowanceOf (daily), PharoShopSponsor shop budgets and customer counters (only if deployed at this block). Addresses only; no keys.",
+  "quotaSources": {
+    "challengeSponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "faucetSponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+    "pharoShopSponsor": {
+      "address": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+      "deployedAtBlock": false
+    }
+  },
   "accounts": [
     {
       "role": "owner",
@@ -16,7 +24,14 @@
       "phrs": "0",
       "nonce": 0,
       "usdcUnits": "0",
-      "usdc": "0"
+      "usdc": "0",
+      "quotas": {
+        "challengeSponsorBudgetWei": "0",
+        "challengeSponsorBudget": "0",
+        "faucetAllowanceWei": "10000000000000000",
+        "faucetAllowance": "0.01",
+        "faucetPeriod": "20797"
+      }
     },
     {
       "role": "A",
@@ -27,7 +42,14 @@
       "phrs": "0.019979",
       "nonce": 1,
       "usdcUnits": "0",
-      "usdc": "0"
+      "usdc": "0",
+      "quotas": {
+        "challengeSponsorBudgetWei": "0",
+        "challengeSponsorBudget": "0",
+        "faucetAllowanceWei": "10000000000000000",
+        "faucetAllowance": "0.01",
+        "faucetPeriod": "20797"
+      }
     },
     {
       "role": "B",
@@ -38,7 +60,14 @@
       "phrs": "0.019979",
       "nonce": 1,
       "usdcUnits": "0",
-      "usdc": "0"
+      "usdc": "0",
+      "quotas": {
+        "challengeSponsorBudgetWei": "0",
+        "challengeSponsorBudget": "0",
+        "faucetAllowanceWei": "10000000000000000",
+        "faucetAllowance": "0.01",
+        "faucetPeriod": "20797"
+      }
     },
     {
       "role": "C",
@@ -49,7 +78,14 @@
       "phrs": "0.019979",
       "nonce": 1,
       "usdcUnits": "0",
-      "usdc": "0"
+      "usdc": "0",
+      "quotas": {
+        "challengeSponsorBudgetWei": "0",
+        "challengeSponsorBudget": "0",
+        "faucetAllowanceWei": "10000000000000000",
+        "faucetAllowance": "0.01",
+        "faucetPeriod": "20797"
+      }
     }
   ],
   "skipped": []
