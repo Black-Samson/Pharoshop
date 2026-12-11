@@ -76,5 +76,63 @@
       "hash": "0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526",
       "block": "34393931"
     }
+  ],
+  "sponsored": [
+    {
+      "id": "S1",
+      "label": "A run(1): approved baseline",
+      "from": "A",
+      "outcome": "approved",
+      "hash": "0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c",
+      "block": "34394019"
+    },
+    {
+      "id": "S2",
+      "label": "BOUNDARY identity: C run(1) with payerData claiming to be A",
+      "from": "C",
+      "outcome": "declined",
+      "hash": "0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc",
+      "block": "34394030"
+    },
+    {
+      "id": "S3",
+      "label": "BOUNDARY call isolation: A calls ping() instead of run()",
+      "from": "A",
+      "outcome": "declined",
+      "hash": "0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803",
+      "block": "34394043"
+    },
+    {
+      "id": "S4",
+      "label": "BOUNDARY gas cap: A run(1) with gasLimit 300,001",
+      "from": "A",
+      "outcome": "declined",
+      "hash": "0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346",
+      "block": "34394054"
+    },
+    {
+      "id": "S5",
+      "label": "BOUNDARY value: A run(1) sending 1 wei",
+      "from": "A",
+      "outcome": "declined",
+      "hash": "0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a",
+      "block": "34394065"
+    },
+    {
+      "id": "S6",
+      "label": "A run(0): approved, then ReferenceApp reverts (ZeroInput)",
+      "from": "A",
+      "outcome": "approved, app reverted",
+      "hash": "0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2",
+      "block": "34394079"
+    },
+    {
+      "id": "S7",
+      "label": "CONTROL: B run(1), after all boundaries",
+      "from": "B",
+      "outcome": "approved",
+      "hash": "0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567",
+      "block": "34394130"
+    }
   ]
 }

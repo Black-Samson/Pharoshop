@@ -29,7 +29,12 @@ const activity = proof.stages.direct.steps.map((s) => ({
   reason: s.outcome === 'approved' ? null : s.preview.reason, hash: s.hash, block: s.block,
 }));
 
+// The real 0x53 steps (through ChallengeSponsor), for links from the web app's decision log.
+const sponsored = ['boundaries', 'control'].flatMap((st) => proof.stages[st].steps.map((s) => ({
+  id: s.id, label: s.label, from: s.from, outcome: s.outcome, hash: s.hash, block: s.block,
+})));
+
 mkdirSync('web/src/data', { recursive: true });
 writeFileSync('web/src/data/passes.json', `${toJson(passes)}\n`);
-writeFileSync('web/src/data/proof-activity.json', `${toJson({ accounts: proof.accounts, activity })}\n`);
+writeFileSync('web/src/data/proof-activity.json', `${toJson({ accounts: proof.accounts, activity, sponsored })}\n`);
 console.log(`valid until ${new Date(Number(validUntil) * 1000).toISOString()}. Wrote web/src/data/passes.json and proof-activity.json`);
