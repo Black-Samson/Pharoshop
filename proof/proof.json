@@ -1255,6 +1255,87 @@
         }
       ],
       "complete": true
+    },
+    "control": {
+      "steps": [
+        {
+          "stage": "control",
+          "id": "S7",
+          "from": "B",
+          "expect": "Approved",
+          "label": "CONTROL: B run(1), after all boundaries",
+          "tx": {
+            "chainId": "688689",
+            "nonce": 1,
+            "maxPriorityFeePerGas": "0",
+            "maxFeePerGas": "1000000000",
+            "gasLimit": "100000",
+            "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+            "value": "0",
+            "data": "0xa444f5e90000000000000000000000000000000000000000000000000000000000000001",
+            "payer": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "payerData": "0x"
+          },
+          "hash": "0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567",
+          "preview": {
+            "decision": "Approved",
+            "reserveWei": "100000000000000",
+            "remainingWei": "10000000000000000"
+          },
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567",
+          "block": "34394130",
+          "receipt": {
+            "type": "0x53",
+            "status": "success",
+            "gasUsed": "34266",
+            "effectiveGasPrice": "1000000000",
+            "fee": "34266000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "B",
+            "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+            "beforeWei": "19979000000000000",
+            "afterWei": "19979000000000000",
+            "deltaWei": "0"
+          },
+          "quota": {
+            "beforeWei": "10000000000000000",
+            "afterWei": "9900000000000000",
+            "deltaWei": "-100000000000000"
+          },
+          "bQuotaAtBlockWei": "9900000000000000",
+          "vault": {
+            "beforeWei": "409995958065000000000",
+            "afterWei": "409995923799000000000",
+            "deltaWei": "-34266000000000"
+          },
+          "settlement": {
+            "txsInBlock": 1,
+            "payerFieldSeen": true,
+            "items": [
+              {
+                "hash": "0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567",
+                "from": "0x5eaf7e6e509d8d0a343ef4539acaecb09cebe2c9",
+                "status": "success",
+                "gasUsed": "34266",
+                "fee": "34266000000000"
+              }
+            ]
+          },
+          "quotaReservedEvent": {
+            "sender": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+            "nonce": "1",
+            "reservedWei": "100000000000000",
+            "remainingWei": "9900000000000000"
+          },
+          "outcome": "approved",
+          "paidBy": "sponsor (ChallengeSponsor vault)",
+          "matchesExpectation": true
+        }
+      ],
+      "complete": true
     }
   },
   "snapshots": {
@@ -1307,6 +1388,114 @@
         "maxGasPriceWei": "20000000000",
         "pendingExitWei": "0"
       }
+    },
+    "after": {
+      "label": "after-proof",
+      "blockNumber": "34394324",
+      "blockTimestamp": "1796975734",
+      "accounts": {
+        "owner": {
+          "address": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+          "phrsWei": "0",
+          "nonce": 0,
+          "activated": false,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "0",
+          "challengeGranted": false
+        },
+        "A": {
+          "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+          "phrsWei": "19513107000000000",
+          "nonce": 12,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "19800000000000000",
+          "challengeGranted": true
+        },
+        "B": {
+          "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+          "phrsWei": "19979000000000000",
+          "nonce": 2,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "9900000000000000",
+          "challengeGranted": true
+        },
+        "C": {
+          "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+          "phrsWei": "16150877000000000",
+          "nonce": 6,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "0",
+          "challengeGranted": false
+        }
+      },
+      "challengeSponsor": {
+        "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "paused": false,
+        "lockedWei": "409995923799000000000",
+        "maxGasPriceWei": "20000000000",
+        "pendingExitWei": "0"
+      },
+      "pharoShop": {
+        "address": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+        "vaultLockedWei": "0",
+        "shops": {
+          "shopA": {
+            "shopId": "1",
+            "dailyBudgetWei": "10000000000000000",
+            "spentTodayWei": "400000000000000",
+            "remainingWei": "9600000000000000",
+            "customers": {
+              "A": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "2",
+                "remainingToday": "3"
+              },
+              "B": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "0",
+                "remainingToday": "5"
+              },
+              "C": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "0",
+                "remainingToday": "5"
+              }
+            }
+          },
+          "shopB": {
+            "shopId": "2",
+            "dailyBudgetWei": "200000000000000",
+            "spentTodayWei": "200000000000000",
+            "remainingWei": "0",
+            "customers": {
+              "A": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "1",
+                "remainingToday": "4"
+              },
+              "B": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "0",
+                "remainingToday": "5"
+              },
+              "C": {
+                "activated": false,
+                "revoked": false,
+                "usedToday": "0",
+                "remainingToday": "5"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "sponsor": {
@@ -1324,5 +1513,51 @@
       "shopB": "2"
     },
     "passValidUntil": "1797580174"
+  },
+  "reconciliation": {
+    "challengeSponsorQuota": {
+      "A": {
+        "beforeWei": "20000000000000000",
+        "reservedByApprovedTxsWei": "200000000000000",
+        "afterWei": "19800000000000000",
+        "reconciles": true
+      },
+      "B": {
+        "beforeWei": "10000000000000000",
+        "reservedByApprovedTxsWei": "100000000000000",
+        "afterWei": "9900000000000000",
+        "reconciles": true
+      },
+      "C": {
+        "beforeWei": "0",
+        "reservedByApprovedTxsWei": "0",
+        "afterWei": "0",
+        "reconciles": true
+      }
+    },
+    "phrsPaidByEachAccountWei": {
+      "C": "3828123000000000",
+      "A": "465893000000000",
+      "B": "0"
+    },
+    "pharoShopCounters": {
+      "atBlock": "34393931",
+      "shops": {
+        "shopA": {
+          "shopId": "1",
+          "aUsed": "2",
+          "approvedDirectCalls": 2,
+          "spentWei": "400000000000000",
+          "expectedSpentWei": "400000000000000"
+        },
+        "shopB": {
+          "shopId": "2",
+          "aUsed": "1",
+          "approvedDirectCalls": 1,
+          "spentWei": "200000000000000",
+          "expectedSpentWei": "200000000000000"
+        }
+      }
+    }
   }
 }
