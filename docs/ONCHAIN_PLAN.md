@@ -37,7 +37,7 @@ quota, while ChallengeSponsor `0xfa21…431B` holds the A/B/C budgets. The chain
 | C budget | 0, never granted |
 
 So we use ChallengeSponsor, and the README states this mismatch with the rules' table openly.
-We never send through FaucetSponsor or TargetedSponsor in the proof.
+We never send through TargetedSponsor. FaucetSponsor is used only for the official Step 1 warmup the rules ask for (2 transactions from C, `proof/WARMUP.md`).
 
 **ChallengeSponsor ignores `payerData`.** "C claims A's identity through payerData" is still a
 valid boundary there: C attaches a claim to be A, and the sponsor declines because budgets are

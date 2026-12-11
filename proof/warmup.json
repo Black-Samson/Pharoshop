@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-11T09:36:49.250Z",
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "role": "C",
+  "wallet": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+  "faucetSponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+  "broadcast": true,
+  "before": {
+    "block": "34401884",
+    "balance": "16150877000000000",
+    "nonce": 6,
+    "exists": true,
+    "faucetAllowance": "10000000000000000",
+    "faucetVaultLocked": "999967025515000000000",
+    "faucetVaultCap": "20000000000"
+  },
+  "valid": {
+    "label": "Step 1/2: valid sponsored tx (FaucetSponsor.currentPeriod())",
+    "gasLimit": "9950000",
+    "maxFeePerGas": "1000000000",
+    "nonce": 6,
+    "preview": {
+      "willing": true,
+      "reason": "approved"
+    },
+    "expectApproved": true,
+    "sent": true,
+    "admission": "accepted",
+    "hash": "0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2",
+    "explorer": "https://atlantic.pharosscan.xyz/tx/0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2",
+    "receipt": {
+      "block": "34401890",
+      "type": "0x53",
+      "status": "success",
+      "gasUsed": "60527",
+      "effectiveGasPrice": "1000000000",
+      "fee": "60527000000000",
+      "logs": 1,
+      "payerInTxBody": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356"
+    },
+    "sender": {
+      "before": "16150877000000000",
+      "after": "16150877000000000",
+      "delta": "0"
+    },
+    "faucetVault": {
+      "before": "999967025515000000000",
+      "after": "999966964988000000000",
+      "delta": "-60527000000000"
+    },
+    "faucetAllowance": {
+      "before": "10000000000000000",
+      "after": "50000000000000",
+      "delta": "-9950000000000000"
+    },
+    "settlementInBlock": {
+      "sponsoredTxsNamingFaucet": 1,
+      "sumOfTheirFees": "60527000000000",
+      "vaultDrop": "60527000000000",
+      "items": [
+        {
+          "hash": "0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2",
+          "status": "success",
+          "gasUsed": "60527",
+          "fee": "60527000000000"
+        }
+      ]
+    },
+    "paidBy": "sponsor (FaucetSponsor vault)"
+  },
+  "rejected": {
+    "label": "Step 2/2: intentionally rejected (asks for more than the allowance left)",
+    "gasLimit": "100000",
+    "maxFeePerGas": "1000000000",
+    "nonce": 7,
+    "preview": {
+      "willing": false,
+      "reason": "returned false"
+    },
+    "expectApproved": false,
+    "sent": true,
+    "admission": "accepted",
+    "hash": "0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01",
+    "explorer": "https://atlantic.pharosscan.xyz/tx/0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01",
+    "receipt": {
+      "block": "34401907",
+      "type": "0x53",
+      "status": "reverted",
+      "gasUsed": "34942",
+      "effectiveGasPrice": "1000000000",
+      "fee": "34942000000000",
+      "logs": 0,
+      "payerInTxBody": "0x0873e89858d3b08da1b7bd63a8846a12ffdb1356"
+    },
+    "sender": {
+      "before": "16150877000000000",
+      "after": "16115935000000000",
+      "delta": "-34942000000000"
+    },
+    "faucetVault": {
+      "before": "999966964988000000000",
+      "after": "999966964988000000000",
+      "delta": "0"
+    },
+    "faucetAllowance": {
+      "before": "50000000000000",
+      "after": "50000000000000",
+      "delta": "0"
+    },
+    "settlementInBlock": {
+      "sponsoredTxsNamingFaucet": 1,
+      "sumOfTheirFees": "34942000000000",
+      "vaultDrop": "0",
+      "items": [
+        {
+          "hash": "0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01",
+          "status": "reverted",
+          "gasUsed": "34942",
+          "fee": "34942000000000"
+        }
+      ]
+    },
+    "paidBy": "sender"
+  },
+  "after": {
+    "block": "34401920",
+    "balance": "16115935000000000",
+    "nonce": 8,
+    "exists": true,
+    "faucetAllowance": "50000000000000",
+    "faucetVaultLocked": "999966964988000000000",
+    "faucetVaultCap": "20000000000"
+  }
+}
