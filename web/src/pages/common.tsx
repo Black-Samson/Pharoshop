@@ -1,40 +1,35 @@
-import { refusalMessage, type Refusal } from '../chain';
+import { refusalMessage, SPONSOR, addrUrl, type Refusal } from '../chain';
 
-export function Explained({ outcome, shopName, limit }: { outcome: { ok: boolean; reason: Refusal | null }; shopName: string; limit: number }) {
-  if (outcome.ok) {
-    return (
-      <div className="result" role="status">
-        <strong>The shop would pay the gas for this.</strong>
-        <span className="code">Approved by the live contract (check only, not sent)</span>
-      </div>
-    );
-  }
-  return (
-    <div className="result refused" role="alert">
-      <strong>
-        {outcome.reason ? refusalMessage(outcome.reason, shopName, limit) : 'Couldn’t reach Pharos Atlantic. Check your connection and try again.'}
-      </strong>
-      {outcome.reason && <span className="code">Refused by the live contract: {outcome.reason}</span>}
-    </div>
-  );
-}
-
-export function NotSentNotice() {
-  return (
-    <div className="notice">
-      <strong>Check only: nothing is sent.</strong> The buttons ask the deployed contract the same
-      question the Pharos network asks before a sponsored payment (<code>checkPayment</code>, free), and
-      show its real answer. We don’t send because this shop’s gas vault isn’t funded yet: the network
-      only accepts sponsored transactions for a sponsor holding at least 20 PHRS, so a sent request would
-      be turned away. Real sponsored transactions (through the organizers’ ChallengeSponsor) and this
-      contract’s on-chain decisions are in our{' '}
-      <a href="https://github.com/Black-Samson/pharoshop#on-chain-proof-atlantic-11-dec-2026">on-chain proof</a>.
-    </div>
-  );
-}
+const PROOF_URL = 'https://github.com/Black-Samson/pharoshop#on-chain-proof-atlantic-11-dec-2026';
 
 export function LoadError({ message }: { message: string }) {
-  return <div className="result refused" role="alert"><strong>{message}</strong></div>;
+  return <div className="load-error" role="alert">{message}</div>;
+}
+
+export function HowItWorks({ passValidUntil, hasPass, shopName, limit }: { passValidUntil: Date; hasPass: boolean; shopName: string; limit: number }) {
+  return (
+    <details className="drawer">
+      <summary>How this works</summary>
+      <div className="drawer-body">
+        <p>
+          The shop gives each customer a signed pass. Before a sponsored payment, the Pharos network asks the
+          shop’s contract, <a href={addrUrl(SPONSOR)}>PharoShopSponsor</a>, whether it will pay the gas
+          (<code>willPay</code>). It runs 12 checks: pass, target, gas, value, fee, daily limits and the shop’s budget.
+        </p>
+        <p>
+          Every button here asks the deployed contract the same question through its free read-only twin,{' '}
+          <code>checkPayment</code>, from the customer’s address, and logs the real answer.
+        </p>
+        <p>
+          Nothing is sent. This contract’s gas vault isn’t funded (the network needs 20 PHRS locked), so a real
+          request would be turned away, and sending would use real quota. Real sponsored transactions are in
+          our <a href={PROOF_URL}>on-chain proof</a>.
+        </p>
+        <p>{hasPass ? `This wallet’s pass is valid until ${passValidUntil.toLocaleDateString()}.` : 'This wallet has no pass from this shop, so the contract refuses it.'}</p>
+        <RefusalTable shopName={shopName} limit={limit} />
+      </div>
+    </details>
+  );
 }
 
 const SEEN_ON_CHAIN = new Set(['BadVoucher', 'TargetNotAllowed', 'GasLimitTooHigh', 'ShopBudgetExhausted']);
@@ -46,14 +41,14 @@ const ALL: Refusal[] = [
 
 export function RefusalTable({ shopName, limit }: { shopName: string; limit: number }) {
   return (
-    <details>
-      <summary>What the customer sees for each refusal</summary>
+    <details className="drawer drawer-inner">
+      <summary>Every refusal and what the customer sees</summary>
       <table>
-        <thead><tr><th>Contract reason</th><th>Message</th></tr></thead>
+        <thead><tr><th>Reason</th><th>Message</th></tr></thead>
         <tbody>
           {ALL.map((r) => (
             <tr key={r}>
-              <td>{r}{SEEN_ON_CHAIN.has(r) && <span className="small"> (refused on chain in our proof)</span>}</td>
+              <td><code className="rule">{r}</code>{SEEN_ON_CHAIN.has(r) && <span className="tag">on chain</span>}</td>
               <td>{refusalMessage(r, shopName, limit)}</td>
             </tr>
           ))}

@@ -6,24 +6,31 @@ const REPO = 'https://github.com/Black-Samson/pharoshop';
 
 export function App() {
   const path = window.location.pathname;
-  const shop = path.match(/^\/(shop|dashboard)\/(\d+)\/?$/);
-  const id = shop ? BigInt(shop[2]) : 1n;
-  const isDashboard = shop?.[1] === 'dashboard';
+  const m = path.match(/^\/(shop|dashboard)\/(\d+)\/?$/);
+  const id = m ? BigInt(m[2]) : 1n;
+  const isShop = m?.[1] === 'dashboard';
+  const here = (shopId: bigint) => `/${isShop ? 'dashboard' : 'shop'}/${shopId}`;
+
   return (
-    <main>
-      <nav className="topnav" aria-label="Pages">
-        <a href={`/shop/${id}`} aria-current={!isDashboard ? 'page' : undefined}>Customer pay page</a>
-        <a href={`/dashboard/${id}`} aria-current={isDashboard ? 'page' : undefined}>Shop page</a>
-        <a href={id === 1n ? '/shop/2' : '/shop/1'}>Switch to Shop {id === 1n ? 'B' : 'A'}</a>
-      </nav>
-      {isDashboard ? <ShopPage id={id} /> : <PayPage id={id} />}
-      <footer>
-        <p>
-          Testnet demo on Pharos Atlantic. Live reads from{' '}
-          <a href={addrUrl(SPONSOR)}>PharoShopSponsor</a>. Nothing on this site holds a key or sends a
-          transaction. <a href={REPO}>Source, tests and on-chain proof</a>.
-        </p>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <a className="brand" href="/shop/1">PharoShop</a>
+          <nav className="tabs" aria-label="Shop">
+            {[1n, 2n].map((s) => (
+              <a key={s.toString()} href={here(s)} aria-current={s === id ? 'page' : undefined}>Shop {s === 1n ? 'A' : 'B'}</a>
+            ))}
+          </nav>
+          <a className="switch" href={isShop ? `/shop/${id}` : `/dashboard/${id}`}>{isShop ? 'Customer view' : 'Shop view'}</a>
+        </div>
+      </header>
+      <main>
+        {isShop ? <ShopPage id={id} /> : <PayPage id={id} />}
+      </main>
+      <footer className="foot">
+        Testnet demo on Pharos Atlantic · <a href={addrUrl(SPONSOR)}>PharoShopSponsor</a> · no keys, nothing sent ·{' '}
+        <a href={REPO}>source and proof</a>
       </footer>
-    </main>
+    </>
   );
 }
