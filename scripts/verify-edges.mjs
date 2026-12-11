@@ -3,7 +3,7 @@
 //   max fee   1 gwei  approved vs 2 gwei  refused (FeeTooHigh)
 // Run: npm run verify:edges                         (our deployment, keyless: uses the published demo pass)
 //      npm run verify:edges -- --file runs/mine/proof.json   (your deployment: signs a pass with OWNER_PRIVATE_KEY)
-// Writes <folder of --file>/edges.json.
+// Writes <folder of --file>/edges.json (our proof/edges.json only with --save).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -34,8 +34,10 @@ const e = await runEdges(client, { sponsor, shopId: 1n, customer, payerData });
 console.log(`PharoShopSponsor ${sponsor} at block ${e.block}: caps gasLimit ${e.gasLimitCap}, maxFee ${e.maxFeeCap} wei`);
 console.log(`Request: A's own ${e.action} at Shop A with A's pass (${signer ? 'freshly signed' : 'published demo pass'}). Free checkPayment, nothing sent.\n`);
 for (const r of e.results) console.log(`  ${r.pass ? '✔' : '✘'} ${r.name.padEnd(30)} ${r.got.padEnd(16)} (expected ${r.expect})`);
+// Our published proof/edges.json is only rewritten with --save; your own folder is always written.
+const save = FILE !== 'proof/proof.json' || argv.includes('--save');
 const out = join(dirname(FILE), 'edges.json');
-writeFileSync(out, `${toJson({ checkedAt: new Date().toISOString(), ...e })}\n`);
+if (save) writeFileSync(out, `${toJson({ checkedAt: new Date().toISOString(), ...e })}\n`);
 const failed = e.results.filter((r) => !r.pass).length;
-console.log(failed ? `\n${failed} edge check(s) FAILED. Wrote ${out}` : `\nAll 4 exact edges hold. Wrote ${out}`);
+console.log(`${failed ? `\n${failed} edge check(s) FAILED.` : '\nAll 4 exact edges hold.'}${save ? ` Wrote ${out}` : ''}`);
 process.exit(failed ? 1 : 0);
