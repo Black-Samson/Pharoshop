@@ -1,0 +1,48 @@
+{
+  "checkedAt": "2026-12-11T09:35:18.342Z",
+  "block": "34401798",
+  "sponsor": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+  "shopId": "1",
+  "customer": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+  "action": "activate",
+  "gasLimitCap": "300000",
+  "maxFeeCap": "1000000000",
+  "results": [
+    {
+      "name": "gas limit 300000 (= cap)",
+      "gasLimit": "300000",
+      "maxFeePerGas": "1000000000",
+      "expect": "approved",
+      "got": "approved",
+      "reservedWei": "300000000000000",
+      "pass": true
+    },
+    {
+      "name": "gas limit 300001 (cap + 1)",
+      "gasLimit": "300001",
+      "maxFeePerGas": "1000000000",
+      "expect": "GasLimitTooHigh",
+      "got": "GasLimitTooHigh",
+      "reservedWei": "0",
+      "pass": true
+    },
+    {
+      "name": "max fee 1 gwei (= cap)",
+      "gasLimit": "200000",
+      "maxFeePerGas": "1000000000",
+      "expect": "approved",
+      "got": "approved",
+      "reservedWei": "200000000000000",
+      "pass": true
+    },
+    {
+      "name": "max fee 2 gwei (cap + 1 gwei)",
+      "gasLimit": "200000",
+      "maxFeePerGas": "2000000000",
+      "expect": "FeeTooHigh",
+      "got": "FeeTooHigh",
+      "reservedWei": "0",
+      "pass": true
+    }
+  ]
+}
