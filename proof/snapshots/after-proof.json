@@ -1,0 +1,108 @@
+{
+  "label": "after-proof",
+  "blockNumber": "34394324",
+  "blockTimestamp": "1796975734",
+  "accounts": {
+    "owner": {
+      "address": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+      "phrsWei": "0",
+      "nonce": 0,
+      "activated": false,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "0",
+      "challengeGranted": false
+    },
+    "A": {
+      "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+      "phrsWei": "19513107000000000",
+      "nonce": 12,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "19800000000000000",
+      "challengeGranted": true
+    },
+    "B": {
+      "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+      "phrsWei": "19979000000000000",
+      "nonce": 2,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "9900000000000000",
+      "challengeGranted": true
+    },
+    "C": {
+      "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+      "phrsWei": "16150877000000000",
+      "nonce": 6,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "0",
+      "challengeGranted": false
+    }
+  },
+  "challengeSponsor": {
+    "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "paused": false,
+    "lockedWei": "409995923799000000000",
+    "maxGasPriceWei": "20000000000",
+    "pendingExitWei": "0"
+  },
+  "pharoShop": {
+    "address": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+    "vaultLockedWei": "0",
+    "shops": {
+      "shopA": {
+        "shopId": "1",
+        "dailyBudgetWei": "10000000000000000",
+        "spentTodayWei": "400000000000000",
+        "remainingWei": "9600000000000000",
+        "customers": {
+          "A": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "2",
+            "remainingToday": "3"
+          },
+          "B": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "0",
+            "remainingToday": "5"
+          },
+          "C": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "0",
+            "remainingToday": "5"
+          }
+        }
+      },
+      "shopB": {
+        "shopId": "2",
+        "dailyBudgetWei": "200000000000000",
+        "spentTodayWei": "200000000000000",
+        "remainingWei": "0",
+        "customers": {
+          "A": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "1",
+            "remainingToday": "4"
+          },
+          "B": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "0",
+            "remainingToday": "5"
+          },
+          "C": {
+            "activated": false,
+            "revoked": false,
+            "usedToday": "0",
+            "remainingToday": "5"
+          }
+        }
+      }
+    }
+  }
+}
