@@ -5,6 +5,7 @@
     "B": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
     "C": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC"
   },
+  "sponsor": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
   "activity": [
     {
       "id": "P4",
@@ -134,5 +135,63 @@
       "hash": "0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567",
       "block": "34394130"
     }
-  ]
+  ],
+  "warmup": {
+    "role": "C",
+    "wallet": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+    "faucetSponsor": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+    "steps": [
+      {
+        "kind": "valid",
+        "hash": "0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2",
+        "block": "34401890",
+        "gasLimit": "9950000",
+        "status": "success",
+        "gasUsed": "60527",
+        "fee": "60527000000000",
+        "senderDelta": "0",
+        "paidBy": "sponsor (FaucetSponsor vault)"
+      },
+      {
+        "kind": "refused",
+        "hash": "0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01",
+        "block": "34401907",
+        "gasLimit": "100000",
+        "status": "reverted",
+        "gasUsed": "34942",
+        "fee": "34942000000000",
+        "senderDelta": "-34942000000000",
+        "paidBy": "sender"
+      }
+    ]
+  },
+  "edges": {
+    "block": "34401798",
+    "results": [
+      {
+        "name": "gas limit 300000 (= cap)",
+        "expect": "approved",
+        "got": "approved",
+        "pass": true
+      },
+      {
+        "name": "gas limit 300001 (cap + 1)",
+        "expect": "GasLimitTooHigh",
+        "got": "GasLimitTooHigh",
+        "pass": true
+      },
+      {
+        "name": "max fee 1 gwei (= cap)",
+        "expect": "approved",
+        "got": "approved",
+        "pass": true
+      },
+      {
+        "name": "max fee 2 gwei (cap + 1 gwei)",
+        "expect": "FeeTooHigh",
+        "got": "FeeTooHigh",
+        "pass": true
+      }
+    ]
+  }
 }

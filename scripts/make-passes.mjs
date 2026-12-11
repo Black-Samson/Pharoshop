@@ -3,7 +3,7 @@
 // nobody else can use it (willPay refuses with BadVoucher).
 // Also copies the proof run's direct-call results into web/src/data/proof-activity.json.
 // Run: npm run make-passes        (free, sends nothing)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadAccounts, signPass, toJson } from './lib/proof.mjs';
 
 const proof = JSON.parse(readFileSync('proof/proof.json', 'utf8'));
@@ -34,7 +34,20 @@ const sponsored = ['boundaries', 'control'].flatMap((st) => proof.stages[st].ste
   id: s.id, label: s.label, from: s.from, outcome: s.outcome, hash: s.hash, block: s.block,
 })));
 
+// Official warmup (proof/warmup.json) and exact edges (proof/edges.json), for the proof page.
+const readJson = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
+const w = readJson('proof/warmup.json');
+const warmup = w && {
+  role: w.role, wallet: w.wallet, faucetSponsor: w.faucetSponsor,
+  steps: [['valid', w.valid], ['refused', w.rejected]].map(([kind, st]) => ({
+    kind, hash: st.hash, block: st.receipt.block, gasLimit: st.gasLimit, status: st.receipt.status,
+    gasUsed: st.receipt.gasUsed, fee: st.receipt.fee, senderDelta: st.sender.delta, paidBy: st.paidBy,
+  })),
+};
+const e = readJson('proof/edges.json');
+const edges = e && { block: e.block, results: e.results.map((r) => ({ name: r.name, expect: r.expect, got: r.got, pass: r.pass })) };
+
 mkdirSync('web/src/data', { recursive: true });
 writeFileSync('web/src/data/passes.json', `${toJson(passes)}\n`);
-writeFileSync('web/src/data/proof-activity.json', `${toJson({ accounts: proof.accounts, activity, sponsored })}\n`);
+writeFileSync('web/src/data/proof-activity.json', `${toJson({ accounts: proof.accounts, sponsor, activity, sponsored, warmup, edges })}\n`);
 console.log(`valid until ${new Date(Number(validUntil) * 1000).toISOString()}. Wrote web/src/data/passes.json and proof-activity.json`);
