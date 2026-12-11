@@ -26,67 +26,70 @@ export function ShopPage({ id }: { id: bigint }) {
   }, [id, payUrl]);
 
   if (error) return <LoadError message={error} />;
-  if (shop === undefined) return <p>Loading the shop from Pharos Atlantic…</p>;
-  if (shop === null) return <p>{refusalMessage('UnknownShop', '')}</p>;
+  if (shop === undefined) return <p className="loading">Loading the shop from Pharos Atlantic…</p>;
+  if (shop === null) return <LoadError message={refusalMessage('UnknownShop', '')} />;
 
   const pct = shop.daily === 0n ? 0 : Number((shop.remaining * 1000n) / shop.daily) / 10;
   const perRequest = 200_000n * 1_000_000_000n; // our app's gas limit × 1 gwei
   const activity = activityFile.activity.filter((a) => a.shopId === id.toString());
 
   return (
-    <>
-      <h1>{shop.name}</h1>
-      <p className="small">Shop page · shop {id.toString()}{shop.paused ? ' · gas-free payments paused' : ''}</p>
-
-      <h2>Counter QR code</h2>
-      <p>Customers scan this to open the pay page for {shop.name}.</p>
-      {qr && <div className="qr"><img src={qr} alt={`QR code linking to ${payUrl}`} /></div>}
-      <p className="small"><a href={`/shop/${id}`}>{payUrl}</a></p>
-
-      <h2>Gas budget left today</h2>
-      <div className="meter">
-        <span className="num">{fmt(shop.remaining)} of {fmt(shop.daily)} left</span>
-        <div className="bar green"><div style={{ width: `${pct}%` }} /></div>
-        <p className="small">
-          Enough for about {(shop.remaining / perRequest).toString()} more sponsored requests today (each reserves up to {fmt(perRequest)}).
-          Each customer gets {shop.limit} per day. Resets at 00:00 UTC.
-        </p>
+    <div className="shop-page">
+      <div>
+        <h1>{shop.name}</h1>
+        <p className="small">Shop view{shop.paused ? ' · gas-free payments paused' : ''}</p>
       </div>
 
-      <h2>Gas vault</h2>
-      {vault === null ? <p>Reading the vault…</p> : (
-        <div className="meter">
-          <span className="num">{fmt(vault.locked)} locked of the {fmt(vault.waterLevel, 0)} the network requires</span>
-          <div className="bar"><div style={{ width: `${Math.min(100, Number((vault.locked * 1000n) / vault.waterLevel) / 10)}%` }} /></div>
-          <p className={vault.ready ? 'ok' : 'no'}>
-            {vault.ready ? 'Ready: the network will route sponsored payments to this shop.' : 'Not funded yet: the network won’t route sponsored payments here until the vault holds the required amount.'}
-          </p>
-          {vault.pendingExit > 0n && <p className="no">A withdrawal of {fmt(vault.pendingExit)} is pending.</p>}
+      <section className="panel">
+        <h2>Counter QR code</h2>
+        <div className="qr-row">
+          {qr && <div className="qr"><img src={qr} alt={`QR code linking to ${payUrl}`} /></div>}
+          <p className="small">Customers scan this to open the pay page.<br /><a href={`/shop/${id}`}>{payUrl}</a></p>
         </div>
-      )}
+      </section>
 
-      <h2>Sponsor decisions on chain</h2>
-      <p className="small">
-        No customer payments yet, because the vault isn’t funded. These are this shop’s decisions from our on-chain
-        proof (11 Dec 2026), made by calling the contract directly.
-      </p>
-      {activity.length === 0 ? <p>None for this shop.</p> : (
-        <table>
-          <thead><tr><th>Request</th><th>Decision</th><th>Tx</th></tr></thead>
-          <tbody>
+      <section className="panel">
+        <h2>Gas budget left today</h2>
+        <div className="num">{fmt(shop.remaining)} of {fmt(shop.daily)}</div>
+        <div className="meter-bar"><div style={{ width: `${pct}%` }} /></div>
+        <p className="small">
+          About {(shop.remaining / perRequest).toString()} more sponsored requests today · {shop.limit} per customer per day · resets 00:00 UTC
+        </p>
+      </section>
+
+      <section className="panel">
+        <h2>Gas vault</h2>
+        {vault === null ? <p className="small">Reading the vault…</p> : (
+          <>
+            <div className="num">{fmt(vault.locked)} locked of the {fmt(vault.waterLevel, 0)} required</div>
+            <div className="meter-bar vault"><div style={{ width: `${Math.min(100, Number((vault.locked * 1000n) / vault.waterLevel) / 10)}%` }} /></div>
+            <p className={vault.ready ? 'ok' : 'no'}>
+              {vault.ready ? 'Ready: sponsored payments are live.' : 'Not funded yet: the network won’t accept sponsored payments for this shop.'}
+            </p>
+            {vault.pendingExit > 0n && <p className="no">A withdrawal of {fmt(vault.pendingExit)} is pending.</p>}
+          </>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>Decisions on chain</h2>
+        <p className="small">From our on-chain proof (11 Dec 2026), made by calling the contract directly.</p>
+        {activity.length === 0 ? <p className="small">None for this shop.</p> : (
+          <ul className="onchain">
             {activity.map((a) => (
-              <tr key={a.id}>
-                <td>{a.label}<span className="small"> · from {a.from.length <= 5 ? a.from : (ROLE_OF[a.from.toLowerCase()] ?? short(a.from))}</span></td>
-                <td className={a.outcome === 'approved' ? 'ok' : 'no'}>{a.outcome === 'approved' ? 'Approved' : a.reason}</td>
-                <td><a href={txUrl(a.hash)}>{short(a.hash)}</a></td>
-              </tr>
+              <li key={a.id}>
+                <div className="onchain-top">
+                  <span className={a.outcome === 'approved' ? 'ok' : 'no'}>{a.outcome === 'approved' ? 'Approved' : 'Refused'}</span>
+                  {a.reason && <code className="rule">{a.reason}</code>}
+                  <a className="onchain-tx" href={txUrl(a.hash)}>{a.id} · {short(a.hash)}</a>
+                </div>
+                <div className="small">{a.label} · from {a.from.length <= 5 ? a.from : (ROLE_OF[a.from.toLowerCase()] ?? short(a.from))}</div>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
-
-      <h2>Messages your customers see</h2>
-      <RefusalTable shopName={shop.name} limit={shop.limit} />
-    </>
+          </ul>
+        )}
+        <RefusalTable shopName={shop.name} limit={shop.limit} />
+      </section>
+    </div>
   );
 }
