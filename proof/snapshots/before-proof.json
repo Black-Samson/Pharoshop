@@ -1,0 +1,50 @@
+{
+  "label": "before-proof",
+  "blockNumber": "34393087",
+  "blockTimestamp": "1796974751",
+  "accounts": {
+    "owner": {
+      "address": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+      "phrsWei": "0",
+      "nonce": 0,
+      "activated": false,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "0",
+      "challengeGranted": false
+    },
+    "A": {
+      "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+      "phrsWei": "19979000000000000",
+      "nonce": 1,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "20000000000000000",
+      "challengeGranted": true
+    },
+    "B": {
+      "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+      "phrsWei": "19979000000000000",
+      "nonce": 1,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "10000000000000000",
+      "challengeGranted": true
+    },
+    "C": {
+      "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+      "phrsWei": "19979000000000000",
+      "nonce": 1,
+      "activated": true,
+      "usdcUnits": "0",
+      "challengeBudgetWei": "0",
+      "challengeGranted": false
+    }
+  },
+  "challengeSponsor": {
+    "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+    "paused": false,
+    "lockedWei": "409996163562000000000",
+    "maxGasPriceWei": "20000000000",
+    "pendingExitWei": "0"
+  }
+}

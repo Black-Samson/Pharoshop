@@ -1,0 +1,171 @@
+{
+  "chainId": 688689,
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "accounts": {
+    "owner": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+    "A": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+    "B": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+    "C": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC"
+  },
+  "stages": {
+    "deploy": {
+      "steps": [
+        {
+          "stage": "deploy",
+          "id": "P1",
+          "from": "C",
+          "label": "deploy PharoShopSponsor (operator = C)",
+          "planWei": "5100000000000000",
+          "gasEstimate": "4204392",
+          "gasLimit": "5045270",
+          "hash": "0xcbdd317e46038748c507989847b7a36ec94c5364d25cb2d0518b14b123dede0c",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xcbdd317e46038748c507989847b7a36ec94c5364d25cb2d0518b14b123dede0c",
+          "block": "34393116",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "3447458",
+            "effectiveGasPrice": "1000000000",
+            "fee": "3447458000000000",
+            "logs": 2,
+            "contractAddress": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d"
+          },
+          "sender": {
+            "role": "C",
+            "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "beforeWei": "19979000000000000",
+            "afterWei": "16531542000000000",
+            "deltaWei": "-3447458000000000"
+          },
+          "paidBy": "sender (normal transaction)"
+        },
+        {
+          "stage": "deploy",
+          "id": "P2",
+          "from": "C",
+          "label": "registerShop \"Shop A - Lagos provisions\" (payout + pass signer = owner, budget 0.01 PHRS/day, 5 actions/customer/day)",
+          "planWei": "200000000000000",
+          "gasEstimate": "202152",
+          "gasLimit": "242582",
+          "hash": "0x12ecbf03887a6d5b9f6e7ff1c90453527e5f04c38a1e77a42b9ab48e792addee",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x12ecbf03887a6d5b9f6e7ff1c90453527e5f04c38a1e77a42b9ab48e792addee",
+          "block": "34393125",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "163569",
+            "effectiveGasPrice": "1000000000",
+            "fee": "163569000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "C",
+            "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "beforeWei": "16531542000000000",
+            "afterWei": "16367973000000000",
+            "deltaWei": "-163569000000000"
+          },
+          "paidBy": "sender (normal transaction)"
+        },
+        {
+          "stage": "deploy",
+          "id": "P3",
+          "from": "C",
+          "label": "registerShop \"Shop B - phone repairs\" (payout + pass signer = owner, budget 0.0002 PHRS/day, 5 actions/customer/day)",
+          "planWei": "200000000000000",
+          "gasEstimate": "181268",
+          "gasLimit": "217521",
+          "hash": "0x65169f7fca84ac1096462ef6ae7d7bccc79abcbeb267ba158886fe33f8366f28",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x65169f7fca84ac1096462ef6ae7d7bccc79abcbeb267ba158886fe33f8366f28",
+          "block": "34393132",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "146433",
+            "effectiveGasPrice": "1000000000",
+            "fee": "146433000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "C",
+            "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "beforeWei": "16367973000000000",
+            "afterWei": "16221540000000000",
+            "deltaWei": "-146433000000000"
+          },
+          "paidBy": "sender (normal transaction)"
+        }
+      ],
+      "complete": true
+    }
+  },
+  "snapshots": {
+    "before": {
+      "label": "before-proof",
+      "blockNumber": "34393087",
+      "blockTimestamp": "1796974751",
+      "accounts": {
+        "owner": {
+          "address": "0x43BC96a0107860BDc6fB926Ac064489CE8023cB6",
+          "phrsWei": "0",
+          "nonce": 0,
+          "activated": false,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "0",
+          "challengeGranted": false
+        },
+        "A": {
+          "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "20000000000000000",
+          "challengeGranted": true
+        },
+        "B": {
+          "address": "0x5eAF7E6E509d8D0A343EF4539aCAECB09ceBE2C9",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "10000000000000000",
+          "challengeGranted": true
+        },
+        "C": {
+          "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+          "phrsWei": "19979000000000000",
+          "nonce": 1,
+          "activated": true,
+          "usdcUnits": "0",
+          "challengeBudgetWei": "0",
+          "challengeGranted": false
+        }
+      },
+      "challengeSponsor": {
+        "address": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "paused": false,
+        "lockedWei": "409996163562000000000",
+        "maxGasPriceWei": "20000000000",
+        "pendingExitWei": "0"
+      }
+    }
+  },
+  "sponsor": {
+    "address": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+    "deployTx": "0xcbdd317e46038748c507989847b7a36ec94c5364d25cb2d0518b14b123dede0c",
+    "constructorArgs": [
+      "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
+      "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+      "300000",
+      "1000000000",
+      "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC"
+    ],
+    "shops": {
+      "shopA": "1",
+      "shopB": "2"
+    }
+  }
+}
