@@ -297,7 +297,7 @@ contracts/   Foundry project: PharoShopSponsor, IPharosPayer, tests (unit, fuzz,
 scripts/     verify-boundaries (staged proof), verify-proof, rehearse, snapshot, warmup, make-passes, 0x53 encoder
 web/         customer pay page + shop page (Vite + React), deployed at pharoshop.vercel.app
 proof/       PROOF.md, FEE_ATTRIBUTION.md, proof.json, snapshots/
-docs/        ARCHITECTURE.md, ONCHAIN_PLAN.md, RESEARCH.md, CHALLENGE.md, DESIGN.md
+docs/        ARCHITECTURE.md, ONCHAIN_PLAN.md, RESEARCH.md, CHALLENGE.md, DESIGN.md, DEMO_SCRIPT.md, SUBMISSION.md
 ```
 
 Testnet only. No real funds. No keys are stored in this repository. MIT licence.
