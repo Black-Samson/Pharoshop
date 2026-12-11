@@ -34,7 +34,8 @@ button[disabled] { cursor: progress; }
 /* Top bar */
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.brand { font: 600 18px var(--heading); color: var(--ink); text-decoration: none; margin-right: auto; }
+.brand { font: 600 18px var(--heading); color: var(--ink); text-decoration: none; margin-right: auto; display: inline-flex; align-items: center; gap: 8px; }
+.brand img { display: block; border-radius: 7px; }
 .tabs { display: flex; background: var(--wall); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
 .tabs a { padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; border-radius: 6px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; }
 .tabs a[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
