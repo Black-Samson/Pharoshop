@@ -4,12 +4,19 @@
   "type": "module",
   "description": "Shop-pays-gas checkout on Pharos Atlantic using native sponsored transactions (0x53)",
   "scripts": {
-    "warmup": "node --env-file=.env scripts/warmup.mjs",
-    "snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs",
+    "verify:snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs",
+    "verify:warmup": "node --env-file=.env scripts/warmup.mjs",
+    "verify:policy": "node --env-file=.env scripts/verify-boundaries.mjs --stage deploy",
+    "verify:policy:direct": "node --env-file=.env scripts/verify-boundaries.mjs --stage direct",
+    "verify:boundaries": "node --env-file=.env scripts/verify-boundaries.mjs --stage boundaries",
+    "verify:control": "node --env-file=.env scripts/verify-boundaries.mjs --stage control",
+    "verify:report": "node --env-file=.env scripts/verify-boundaries.mjs --stage report",
+    "verify:edges": "node --env-file-if-exists=.env scripts/verify-edges.mjs",
+    "verify:all": "node --env-file=.env scripts/verify-all.mjs",
+    "verify-proof": "node scripts/verify-proof.mjs",
     "build:contracts": "cd contracts && forge build",
     "verify": "node --env-file=.env scripts/verify-boundaries.mjs",
     "rehearse": "node --env-file=.env scripts/rehearse.mjs",
-    "verify-proof": "node scripts/verify-proof.mjs",
     "make-passes": "node --env-file=.env scripts/make-passes.mjs"
   },
   "engines": {
