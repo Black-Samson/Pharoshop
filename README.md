@@ -1,100 +1,266 @@
 # PharoShop
 
-> 🚧 **Work in progress**: an entry for the **Build Gasless on Pharos** developer challenge,
-> **Track 1: Custom `willPay` Policy Contract**, on Pharos Atlantic Testnet (chain ID 688689).
+**A shop-pays-gas checkout for Pharos.** Customers pay a shop in test USDC and never need a gas token: every payment is a Pharos native sponsored transaction (type `0x53`), and a reusable `willPay` policy contract decides, on chain, which payments the shop's gas vault will cover.
 
-PharoShop is a **shop-pays-gas checkout**. A shop funds one gas vault. Its customers activate
-once, then pay the shop in test USDC **without ever paying gas**: every payment is a Pharos
-native sponsored transaction (type `0x53`) whose gas is covered by the shop's sponsor contract.
+Entry for the **Build Gasless on Pharos** developer challenge, **Track 1: Custom `willPay` Policy Contract**, on Pharos Atlantic Testnet (chain ID `688689`).
 
-The core is `PharoShopSponsor`, a reusable `willPay` policy that protects the shop's
-sponsorship budget on chain:
+> **Honest status, up front.** `PharoShopSponsor` is built, tested (89 tests) and **deployed to Atlantic**, but **its own gas vault is not funded**. A self-deployed sponsor needs about 20 PHRS locked before the network will route any sponsored transaction to it, and we only had the ~0.02 PHRS diagnostic balance of each assigned test account. So, as the challenge starter kit allows:
+> - our contract's `willPay` decisions are shown on chain by **calling it directly**: approvals record quota and emit `Sponsored`, refusals change nothing. These are normal transactions, so the sender pays its own gas.
+> - the required **real `0x53` boundary cases and Account B's control** run through the organizers' **ChallengeSponsor**.
+>
+> The contract is ready to sponsor live as soon as a vault is funded: two operator calls, no code change.
 
-- **Identity:** a shop-signed voucher in `payerData` must belong to the actual sender, so one
-  customer can't borrow another's.
-- **Call isolation:** only PharoShop's own `activate` / `pay` calls are sponsored, with zero
-  value and a capped gas limit.
-- **Per-customer limits:** a maximum number of sponsored payments per day, per shop.
-- **Per-shop budgets:** a daily gas budget per shop, so one shop can't drain another.
+---
 
-Built with small shops in mind (think a Lagos provisions store) whose customers should never
-need to buy a gas token just to pay.
+## The problem
 
-## Status
+A provisions store in Lagos wants to take stablecoin payments. On most chains, every customer first has to buy the chain's gas token just to press "pay". That is a dead end for a corner shop.
 
-| Part | State |
-|---|---|
-| Research on Pharos sponsored transactions ([docs/RESEARCH.md](docs/RESEARCH.md)) | ✅ done |
-| `PharoShopSponsor` contract + tests (89 passing: unit, fuzz, invariant) | ✅ done |
-| On-chain proof plan and PHRS budget ([docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md)) | ✅ done |
-| `PharoShopSponsor` deployed to Atlantic ([`0x344d…0d2d`](https://atlantic.pharosscan.xyz/address/0x344d7d63c90c2853f293eaec7f0592a1821c0d2d)) | ✅ done (vault unfunded) |
-| Boundary-verification script + on-chain proof ([proof/PROOF.md](proof/PROOF.md), [fee attribution](proof/FEE_ATTRIBUTION.md)) | ✅ done |
-| TypeScript SDK (build, preflight and send `0x53`) | ⏳ planned |
-| Small web app (customer pay page, shop page) | ⏳ planned |
+Pharos lets a third party pay gas for a transaction (type `0x53`): the sender signs the transaction, names a **payer** contract, and the node asks that payer `willPay(...)` before running it. That only works for a shop if the payer can't be drained by strangers, by one greedy customer, or by another shop. PharoShop is that payer.
 
-## Honest status of the on-chain proof
+## How it works
 
-**Our sponsor's gas vault is not funded.** A self-deployed sponsor needs about 20 PHRS locked in
-the SponsorRegistry (the "water level" at a 1 gwei cap), or the network refuses every sponsored
-transaction that names it. We don't have that: the only PHRS available is the small diagnostic
-balance of the three assigned test accounts (about 0.02 each). So, as the challenge starter kit
-allows, the proof works like this:
+```mermaid
+flowchart LR
+    subgraph Off-chain
+      S[Shop signer] -- "signed pass (QR)<br/>EIP-712: shopId, customer, validUntil" --> C[Customer wallet]
+    end
+    C -- "0x53 tx<br/>to: PharoShopSponsor<br/>payer: PharoShopSponsor<br/>payerData: pass" --> N[Pharos node]
+    N -- "willPay(ctx)<br/>msg.sender = customer" --> P[PharoShopSponsor<br/>12 checks, then reserve quota]
+    P -- "true / false" --> N
+    N -- "if true: run activate / pay" --> P
+    P -- "transferFrom" --> U[Test USDC → shop payout]
+    N -- "gasUsed × price" --> V[(SponsorRegistry<br/>gas vault)]
+```
 
-1. **`PharoShopSponsor` is tested locally** with 89 unit, fuzz and invariant tests covering all
-   12 `willPay` rules.
-2. **It is deployed to Atlantic**, and its `willPay` decisions are shown on chain by **calling it
-   directly** in ordinary transactions: approvals record quota and emit `Sponsored`, refusals
-   change nothing. In these the sender pays its own gas. They show the policy's decisions, not
-   gas sponsorship.
-3. **The required sponsored (type `0x53`) boundary cases run through the organizers'
-   ChallengeSponsor**, where accounts A and B have quotas and C has none, followed by Account
-   B's clean control transaction.
+1. **The operator** deploys `PharoShopSponsor`, locks PHRS in the SponsorRegistry as its gas vault, and registers shops, each with its own **daily gas budget** and **per-customer daily limit**.
+2. **The shop** hands each customer a **pass**: an EIP-712 signature over `(shopId, customer, validUntil)`. It's free and off-chain, for example a QR code. The customer puts it in the transaction's `payerData`.
+3. **The customer activates once** at that shop: a sponsored `activate(...)` that records them and sets a USDC allowance they choose, using their `permit` signature.
+4. **After that, every payment is gasless**: a sponsored `pay(shopId, amount, orderId)` moves USDC straight to the shop's payout address. The customer's PHRS balance doesn't change.
 
-The contract is ready to sponsor live as soon as a vault is funded: the operator calls
-`setVaultMaxGasPrice(1 gwei)` and `fundVault` with at least 20 PHRS, and nothing else changes.
+Before each send, a client calls `checkPayment(ctx)` (free) to get the exact refusal reason, so it never broadcasts a request that would be declined. A declined `0x53` is still included on Atlantic, and the sender pays for it.
 
-> **Note on sponsor addresses:** the official rules' resource table lists `0x78e4…dA66`
-> (TargetedSponsor) as the "core challenge sponsor". The starter kit says TargetedSponsor has
-> no per-sender quota and isn't used for the A/B/C exercises; the A/B/C budgets live on
-> ChallengeSponsor `0xfa21…431B`, which we confirmed on chain. We use ChallengeSponsor.
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## On-chain proof (10 Dec 2026)
+## The 12 `willPay` rules
 
-All 17 transactions behaved as expected, with no discrepancies. Full table: [proof/PROOF.md](proof/PROOF.md).
+`willPay` runs these in order; the first one that fails decides the refusal. Every rule has an allowed and a refused unit test, plus fuzz and invariant tests.
 
-| Boundary (real 0x53 via ChallengeSponsor) | Tx | Result | Who paid the gas |
+| # | Rule | In plain words | Refusal reason |
 |---|---|---|---|
-| A, normal sponsored call (baseline) | [0x16032d54…](https://atlantic.pharosscan.xyz/tx/0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c) | approved | sponsor (A's balance unchanged) |
-| **Identity:** C claims to be A in `payerData` | [0x33777c42…](https://atlantic.pharosscan.xyz/tx/0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc) | declined | C (sender) |
-| **Call isolation:** A calls a non-allowed function | [0xcd662b34…](https://atlantic.pharosscan.xyz/tx/0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803) | declined | A (sender) |
-| **Gas cap:** A asks for gas limit 300,001 | [0x20054c8e…](https://atlantic.pharosscan.xyz/tx/0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346) | declined | A (sender) |
-| **Value:** A sends 1 wei along | [0xb39ce173…](https://atlantic.pharosscan.xyz/tx/0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a) | declined | A (sender) |
-| App reverts after approval | [0xb6a636d0…](https://atlantic.pharosscan.xyz/tx/0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2) | approved, app reverted | sponsor (quota still used) |
-| **Account B control, last** | [0xf245b8a6…](https://atlantic.pharosscan.xyz/tx/0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567) | approved | sponsor (B's balance unchanged) |
+| 1 | `ctx.sender == msg.sender` | Only the customer can ask, so nobody can burn someone else's quota. | `NotSender` |
+| 2 | same chain | A request made for another network is refused. | `WrongChain` |
+| 3 | exactly one call | Nothing extra can be bundled in. | `NotSingleCall` |
+| 4 | target is this contract | Gas is paid only for PharoShop calls, never for USDC or anything else. | `TargetNotAllowed` |
+| 5 | value is 0 | No PHRS can be sent along. | `ValueNotAllowed` |
+| 6 | `activate` before activation, `pay` after | Only these two functions, each only at the right time. | `SelectorNotAllowed`, `MalformedCall`, `AlreadyActivated`, `NotActivated` |
+| 7 | shop exists and is open | Paused or unknown shops get nothing. | `UnknownShop`, `ShopPaused` |
+| 8 | valid pass from this shop, for this sender | The shop's signed pass must name this exact customer and shop, be unexpired, and the customer must not be revoked. This stops one customer from using another's identity. | `BadVoucher`, `VoucherExpired`, `CustomerRevoked` |
+| 9 | `gasLimit ≤ cap` | No request for more gas than the cap. | `GasLimitTooHigh` |
+| 10 | `maxFeePerGas ≤ cap` | No overpaying from the vault. | `FeeTooHigh` |
+| 11 | customer under daily limit | Each customer gets N sponsored actions per shop per day (we use 5). | `DailyLimitReached` |
+| 12 | shop budget covers the worst case | Each shop has its own daily gas budget, so one shop can't spend another's. | `ShopBudgetExhausted` |
 
-Our own `PharoShopSponsor` made the same kinds of decisions on chain in 7 direct `willPay` calls (P4–P10 in PROOF.md):
-- **approved:** A's own pass, three times
-- **refused:** C carrying A's pass (`BadVoucher`), a USDC target (`TargetNotAllowed`), gas limit 300,001 (`GasLimitTooHigh`), and Shop B's spent budget (`ShopBudgetExhausted`) while Shop A still approved
+If all 12 pass, `willPay` reserves `gasLimit × maxFeePerGas` from the shop's day budget, counts one action for the customer, emits `Sponsored(shopId, customer, nonce, reservedWei)` and returns `true`.
 
-Reproduce: see "How to run it" in [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md).
+## On-chain proof (Atlantic, 10 Dec 2026)
 
-## Docs
+**17 transactions, all as expected, no discrepancies.** `npm run verify-proof` re-reads every one from the chain and re-checks 124 claims (free, no keys needed).
 
-- [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md): every on-chain action we plan, who pays and what it costs
-- [docs/RESEARCH.md](docs/RESEARCH.md): what we verified about `0x53`, `willPay`, the SponsorRegistry and test USDC, with sources
-- [docs/CHALLENGE.md](docs/CHALLENGE.md): the challenge rules we're building against
-- [docs/DESIGN.md](docs/DESIGN.md): UI direction
+### Real sponsored (`0x53`) boundary cases through ChallengeSponsor
 
-## Network
+| Step | Case | From | Tx | Result | Who paid the gas |
+|---|---|---|---|---|---|
+| S1 | A, allowed call (baseline) | A | [0x16032d54…](https://atlantic.pharosscan.xyz/tx/0x16032d5425ac2c44f2441c3ae5c93e51f73d00e888610afd92f1286fb2eae61c) | approved | sponsor, A's balance unchanged |
+| S2 | **Identity:** C claims to be A in `payerData` | C | [0x33777c42…](https://atlantic.pharosscan.xyz/tx/0x33777c429612b86e03ad9727f0de78827756be95216687e0a5b4af24b0d988dc) | declined | C |
+| S3 | **Call isolation:** A calls a non-allowed function (`ping()`) | A | [0xcd662b34…](https://atlantic.pharosscan.xyz/tx/0xcd662b34d553404ad5af655134a174df14f30794e3caccbaaf556359d9e8d803) | declined | A |
+| S4 | **Gas cap:** A asks for gas limit 300,001 | A | [0x20054c8e…](https://atlantic.pharosscan.xyz/tx/0x20054c8ec6e33078e5e61c854a3dbcb109ec8aecc6a9c00f234c189e8b47c346) | declined | A |
+| S5 | **Value:** A sends 1 wei along | A | [0xb39ce173…](https://atlantic.pharosscan.xyz/tx/0xb39ce173bfbcc242deeeaf8b7d55bcb3038c467694e54740d14243658afddb5a) | declined | A |
+| S6 | App reverts after approval (`run(0)`) | A | [0xb6a636d0…](https://atlantic.pharosscan.xyz/tx/0xb6a636d0716c5fa46c13355696e7ae163be9575255f41906578ff601dcf8eef2) | approved, app reverted | sponsor (A's quota still used) |
+| S7 | **Account B control, last** | B | [0xf245b8a6…](https://atlantic.pharosscan.xyz/tx/0xf245b8a6b353a1eb2515a6055c60474b0c459bddef0bf3d73920db1fb3bdf567) | approved | sponsor, B's balance unchanged |
 
-| | |
+### PharoShopSponsor on Atlantic (direct `willPay` calls)
+
+| Step | Case | From | Tx | Result |
+|---|---|---|---|---|
+| P1 | Deploy (operator = C) | C | [0xcbdd317e…](https://atlantic.pharosscan.xyz/tx/0xcbdd317e46038748c507989847b7a36ec94c5364d25cb2d0518b14b123dede0c) | deployed |
+| P2 | Register Shop A (budget 0.01 PHRS/day, 5 actions/customer/day) | C | [0x12ecbf03…](https://atlantic.pharosscan.xyz/tx/0x12ecbf03887a6d5b9f6e7ff1c90453527e5f04c38a1e77a42b9ab48e792addee) | done |
+| P3 | Register Shop B (budget for one request/day) | C | [0x65169f7f…](https://atlantic.pharosscan.xyz/tx/0x65169f7fca84ac1096462ef6ae7d7bccc79abcbeb267ba158886fe33f8366f28) | done |
+| P4 | A at Shop A with its own pass | A | [0x92e7341f…](https://atlantic.pharosscan.xyz/tx/0x92e7341feefdb5b031884d67bfdfba61f0f09077ce0ae2c20aba9d7da8e78848) | approved, `Sponsored` |
+| P5 | **Identity:** C carries A's pass | C | [0xdde60a34…](https://atlantic.pharosscan.xyz/tx/0xdde60a346850e0d7a08211f287280cf1228b380eb73fff15031c9fd169459636) | refused `BadVoucher` |
+| P6 | **Call isolation:** call targets USDC | A | [0xcb885da4…](https://atlantic.pharosscan.xyz/tx/0xcb885da46711d3f6f29050ea92eea836c5355166fc8cf112f9ff51d3c188f58e) | refused `TargetNotAllowed` |
+| P7 | **Gas cap:** gas limit 300,001 | A | [0x9cd3dfbd…](https://atlantic.pharosscan.xyz/tx/0x9cd3dfbd7ce58041af50d8f1c9a2c30c3f979c4da1a03d98ced7119d0f6c1fd7) | refused `GasLimitTooHigh` |
+| P8 | A at Shop B (uses its whole day budget) | A | [0xcfc34d94…](https://atlantic.pharosscan.xyz/tx/0xcfc34d941e8fd473ee050367847e8dc9ce71f2d62981920d6456e8fa76371ff8) | approved, `Sponsored` |
+| P9 | **Shop budget:** A at Shop B again | A | [0xceda66f9…](https://atlantic.pharosscan.xyz/tx/0xceda66f96dda0da758bb32d3b4a3f80b6d385a63202d0f74cf03d75e96bf9378) | refused `ShopBudgetExhausted` |
+| P10 | **Shop isolation:** A at Shop A again | A | [0xa6cbda61…](https://atlantic.pharosscan.xyz/tx/0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526) | approved: Shop A unaffected |
+
+The same run read all 12 rules from the deployed contract with `checkPayment` (26 allowed/refused cases, all as expected). They are stored in `proof/proof.json` under `stages.direct.rulePreviews`.
+
+### Fee attribution (summary)
+
+Full table: [proof/FEE_ATTRIBUTION.md](proof/FEE_ATTRIBUTION.md). Each claim comes from the receipt and the sender's balance at block N−1 and N, with the vault change as the settlement record. The vault change alone is never used as proof.
+
+| Case | Sender balance change | Quota change | Vault change | Who paid |
+|---|---|---|---|---|
+| Approved `0x53` (S1, S7) | **0** | −0.0001 (gasLimit × fee) | −fee (34,266 gas × 1 gwei) | ChallengeSponsor's vault |
+| Approved, then app reverted (S6) | **0** | −0.0001 | −fee | ChallengeSponsor's vault; quota still used |
+| Declined `0x53` (S2–S5) | −fee (27,399–28,980 gas × 1 gwei) | 0 | 0 | the sender |
+| Direct `willPay` call (P4–P10) | −fee | ours: +1 action / +0.0002 reserved if approved, 0 if refused | — | the sender (normal transaction) |
+
+- **Quota reconciliation (ChallengeSponsor):**
+  - A: 0.02 → 0.0198 (its 2 approvals)
+  - B: 0.01 → 0.0099 (only its own control)
+  - C: 0 → 0
+
+  **B's quota stayed untouched through every boundary step.**
+- **PharoShopSponsor counters:** Shop A 2 approvals, 0.0004 reserved; Shop B 1 approval, 0.0002 reserved. These match the receipts exactly.
+- **Each sponsored transaction was the only one naming ChallengeSponsor in its block**, so the vault change ties to it exactly.
+
+Snapshots: [initial accounts](proof/snapshots/initial.json), [before the proof](proof/snapshots/before-proof.json), [after the proof](proof/snapshots/after-proof.json).
+
+### Addresses
+
+| | Address |
 |---|---|
-| Network | Pharos Atlantic Testnet (chain ID `688689`, gas token PHRS) |
-| RPC | `https://atlantic.dplabs-internal.com` |
-| Explorer | https://atlantic.pharosscan.xyz |
-| SponsorRegistry | `0x6971878D08a820dCd2ac83a879752788aDE4F6C5` |
-| ChallengeSponsor (A/B/C quota exercises) | `0xfa219F1493D5ee63cEbC266327E40F0A299D431B` |
+| **PharoShopSponsor** (ours, vault unfunded) | [`0x344d7d63c90c2853f293eaec7f0592a1821c0d2d`](https://atlantic.pharosscan.xyz/address/0x344d7d63c90c2853f293eaec7f0592a1821c0d2d) |
+| ChallengeSponsor (organizers, A/B/C quotas) | [`0xfa219F1493D5ee63cEbC266327E40F0A299D431B`](https://atlantic.pharosscan.xyz/address/0xfa219F1493D5ee63cEbC266327E40F0A299D431B) |
 | ReferenceApp (ChallengeSponsor's only allowed target) | `0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983` |
-| Test USDC (Circle) | `0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B` |
+| SponsorRegistry | `0x6971878D08a820dCd2ac83a879752788aDE4F6C5` |
+| Circle test USDC | `0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B` |
+| Account A / B / C | `0xaDfa…9f8C` / `0x5eAF…E2C9` / `0xf1B8…9ecC` |
 
-Testnet only. No real funds. No keys are stored in this repository.
+> **About the sponsor address in the rules.** The official rules' resource table lists `0x78e4…dA66` (TargetedSponsor) as the "core challenge sponsor". The starter kit says TargetedSponsor has no per-sender quota and isn't used for the A/B/C exercises. The A/B/C budgets live on ChallengeSponsor, which we confirmed on chain. So we used ChallengeSponsor. We never sent anything through TargetedSponsor or FaucetSponsor.
+
+## Reproduce it
+
+Works on Linux, macOS or Windows (WSL2). You need **git**, **Node.js 22+** and **[Foundry](https://getfoundry.sh)**.
+
+### 1. Check our proof (free, no keys)
+
+```bash
+git clone --recurse-submodules https://github.com/Black-Samson/pharoshop.git
+cd pharoshop
+npm ci
+npm run build:contracts
+npm run verify-proof            # re-reads all 17 transactions from Atlantic and re-checks every claim
+```
+
+### 2. Run the tests
+
+```bash
+cd contracts && forge test && cd ..   # 89 tests: unit, fuzz (1,000 runs each), invariant
+```
+
+### 3. Run the proof with your own accounts
+
+Use the A/B/C accounts assigned to you at registration. A and B need ChallengeSponsor budgets (the organizers grant them); C has none.
+
+```bash
+cp .env.example .env            # then fill in the four keys (see the comments in the file)
+npm run snapshot -- --out my-initial   # your initial account snapshot → proof/snapshots/my-initial.json
+npm run rehearse                # stages deploy + direct on a throwaway local chain (sends nothing to Atlantic)
+```
+
+Then, **one stage at a time**, dry run first (no `--broadcast` = nothing is sent), always into **your own folder**:
+
+```bash
+npm run verify -- --out runs/mine --stage deploy                  # dry run: previews and gas estimates
+npm run verify -- --out runs/mine --stage deploy --broadcast      # C deploys + registers 2 shops (~0.004 PHRS)
+npm run verify -- --out runs/mine --stage direct --broadcast      # 7 direct willPay calls (A, C)
+npm run verify -- --out runs/mine --stage boundaries --broadcast  # 6 real 0x53 via ChallengeSponsor (A, C)
+npm run verify -- --out runs/mine --stage control --broadcast     # Account B's control, last
+npm run verify -- --out runs/mine --stage report                  # free: after-snapshot + FEE_ATTRIBUTION.md
+npm run verify-proof -- --file runs/mine/proof.json
+```
+
+The script:
+- previews every step before sending, and stops at the first surprise;
+- keeps at least 0.01 PHRS in every account;
+- only ever sends B its one control transaction;
+- saves after every step, so a rerun never sends twice.
+
+Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md). Expected total cost: about 0.004 PHRS from C and 0.0005 from A; B pays nothing.
+
+> The public RPC allows 500 requests per 5 minutes. If you hit connection timeouts, wait a few minutes and rerun. Steps already sent are never resent. A ZAN or Alchemy endpoint in `RPC_URL` avoids this.
+
+## Reuse it
+
+### Deploy your own sponsor
+
+```text
+new PharoShopSponsor(token, registry, gasLimitCap, maxFeeCap, operator)
+  token        any ERC-20 with EIP-2612 permit (Atlantic: Circle test USDC)
+  registry     0x6971878D08a820dCd2ac83a879752788aDE4F6C5
+  gasLimitCap  e.g. 300000 (set it to your measured estimate × 1.2)
+  maxFeeCap    1 gwei on Atlantic
+```
+
+Then, as the operator:
+1. `setVaultMaxGasPrice(1 gwei)`
+2. `fundVault{value: ≥ 20 PHRS}()`. This is the water level at a 1 gwei cap; below it, the node refuses every `0x53` naming you.
+3. `registerShop(name, payout, signer, dailyGasBudget, perCustomerDailyLimit)`
+
+The contract passes the registry's ERC-165 probes (`0x01ffc9a7 → true`, `0xffffffff → false`, `0x1e0cf379 → true`); this was checked on the deployed copy.
+
+### Issue a pass and send a sponsored payment
+
+```js
+import { encodeAbiParameters, encodeFunctionData } from 'viem';
+import { signSponsored } from './scripts/lib/tx53.mjs';   // 0x53 encoder (viem/ethers can't send 0x53)
+
+// Shop side, off-chain: sign a pass for one customer.
+const sig = await shopSigner.signTypedData({
+  domain: { name: 'PharoShop', version: '1', chainId: 688689, verifyingContract: SPONSOR },
+  types: { Pass: [{ name: 'shopId', type: 'uint256' }, { name: 'customer', type: 'address' }, { name: 'validUntil', type: 'uint64' }] },
+  primaryType: 'Pass',
+  message: { shopId: 1n, customer: customer.address, validUntil },
+});
+const payerData = encodeAbiParameters([{ type: 'uint256' }, { type: 'uint64' }, { type: 'bytes' }], [1n, validUntil, sig]);
+
+// Customer side: preflight with checkPayment (free), then sign and send the 0x53.
+const data = encodeFunctionData({ abi, functionName: 'pay', args: [1n, 2_500_000n, orderId] }); // 2.50 USDC
+const { raw } = await signSponsored(customer, {
+  chainId: 688689n, nonce, maxPriorityFeePerGas: 0n, maxFeePerGas: 1_000_000_000n, gasLimit: 200_000n,
+  to: SPONSOR, value: 0n, data, payer: SPONSOR, payerData,
+});
+// eth_sendRawTransaction(raw)
+```
+
+`scripts/lib/proof.mjs` (`signPass`) and `scripts/verify-boundaries.mjs` show the full flow, including `checkPayment` previews. The policy alone is reusable too: `contracts/src/interfaces/IPharosPayer.sol` holds the exact Pharos `PaymentContext` types for any payer contract.
+
+## How this maps to the review criteria
+
+| Criterion | What we offer |
+|---|---|
+| **Practical engineering value** | A real use case (customers never touch a gas token) and a reusable payer contract with per-customer, per-shop and identity protection. Plus a readable refusal reason (`checkPayment`) for wallets and apps, a 0x53 encoder, and the exact Pharos types in one interface file. |
+| **Boundary verification** | 4 real `0x53` boundary receipts (identity, call isolation, gas cap, value), an app-revert-after-approval case and B's clean control. Our own contract's decisions are shown on chain for identity, call isolation, gas cap and shop budget isolation, plus 26 read-only rule checks. A fee attribution from receipts and balances, quota reconciliation, and 89 unit/fuzz/invariant tests. |
+| **Reproducibility** | One staged script with dry runs, a local rehearsal, `verify-proof` that re-checks everything from chain without keys, pinned dependencies (git submodules, `package-lock.json`) and fresh-account instructions. |
+
+## Limitations and honest notes
+
+**Expected protocol behaviour (not bugs):**
+- A declined `0x53` is **included** with status 0, and **the sender pays** the gas used. That's why the script previews first, and why only A and C send declines.
+- An approved `0x53` whose app call reverts still uses quota, and the sponsor pays (S6).
+- A refused **direct** `willPay` call shows status 1: the function ran and returned `false`.
+
+**Limits of this entry:**
+- **Our vault is unfunded**, so PharoShopSponsor has not sponsored a live `0x53`. Its decisions are proven on chain through direct calls. Real sponsorship is proven through ChallengeSponsor, whose policy differs.
+- **ChallengeSponsor ignores `payerData`.** Its "identity" refusal (S2) is because C has no budget. Detecting a forged identity *inside* a signed pass is shown on our contract (P5) and in tests.
+- **Daily-limit refusal (rule 11) isn't on chain.** It would take 5 approvals in one day. The 89 tests and the read-only checks cover it.
+- **No gas refund.** The shop budget is charged the worst case (`gasLimit × maxFeePerGas`), not the gas actually used. Keep the gas cap tight.
+- **`willPay` is public.** A customer can call it directly (paying their own gas) to burn their own quota. They can't touch anyone else's.
+- **One shop's customers are processed one after another.** The shop's daily budget is one storage slot, so they can't run in parallel; different shops and customers can.
+- **The operator is trusted.** Budgets come from its vault, and it can pause any shop. Ownership moves in two steps.
+- **New wallets need a first touch.** On Atlantic, an address that has never held PHRS is refused (`80004`). In production the shop sends 1 wei first. The assigned A/B/C accounts didn't need it.
+- **Not built yet:** the TypeScript SDK and the small web app (pay page and shop page) are next on our list.
+
+## Repository layout
+
+```
+contracts/   Foundry project: PharoShopSponsor, IPharosPayer, tests (unit, fuzz, invariant), mocks
+scripts/     verify-boundaries (staged proof), verify-proof, rehearse, snapshot, warmup, 0x53 encoder
+proof/       PROOF.md, FEE_ATTRIBUTION.md, proof.json, snapshots/
+docs/        ARCHITECTURE.md, ONCHAIN_PLAN.md, RESEARCH.md, CHALLENGE.md, DESIGN.md
+```
+
+Testnet only. No real funds. No keys are stored in this repository. MIT licence.
