@@ -4,6 +4,8 @@
 
 Entry for the **Build Gasless on Pharos** developer challenge, **Track 1: Custom `willPay` Policy Contract**, on Pharos Atlantic Testnet (chain ID `688689`).
 
+**Live demo: [pharoshop.vercel.app](https://pharoshop.vercel.app)** · [customer pay page](https://pharoshop.vercel.app/shop/1) · [shop page](https://pharoshop.vercel.app/dashboard/1). It is read-only: every button asks the deployed contract for its real decision, and nothing is sent (see [Web app](#web-app)).
+
 > **Honest status, up front.** `PharoShopSponsor` is built, tested (89 tests) and **deployed to Atlantic**, but **its own gas vault is not funded**. A self-deployed sponsor needs about 20 PHRS locked before the network will route any sponsored transaction to it, and we only had the ~0.02 PHRS diagnostic balance of each assigned test account. So, as the challenge starter kit allows:
 > - our contract's `willPay` decisions are shown on chain by **calling it directly**: approvals record quota and emit `Sponsored`, refusals change nothing. These are normal transactions, so the sender pays its own gas.
 > - the required **real `0x53` boundary cases and Account B's control** run through the organizers' **ChallengeSponsor**.
@@ -185,6 +187,37 @@ Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md). Expected 
 
 > The public RPC allows 500 requests per 5 minutes. If you hit connection timeouts, wait a few minutes and rerun. Steps already sent are never resent. A ZAN or Alchemy endpoint in `RPC_URL` avoids this.
 
+## Web app
+
+[pharoshop.vercel.app](https://pharoshop.vercel.app) is a small React app in [`web/`](web/) with two pages. Both read the deployed contract live.
+
+- **Customer pay page** (`/shop/1`, `/shop/2`) shows:
+  - the price as a signboard and the "Gas paid by Shop A" ribbon
+  - whether you're activated with the shop, and your free payments left today
+  - **Activate with this shop** and **Pay 10 USDC** buttons
+  - a list of refused requests to try. Each one shows the contract's real refusal name (`BadVoucher`, `TargetNotAllowed`, `GasLimitTooHigh`, `ValueNotAllowed`, `FeeTooHigh`, `NotActivated`, `ShopBudgetExhausted`) next to a plain-words message.
+
+  You can view the page as Customer A, Customer B or stranger C, or paste any address.
+- **Shop page** (`/dashboard/1`, `/dashboard/2`) shows:
+  - the counter QR code
+  - the gas budget left today
+  - the vault against the 20 PHRS water level
+  - the shop's on-chain decisions from our proof, with explorer links
+  - the message a customer sees for every refusal reason
+
+**Check only, nothing is sent.** The buttons call `checkPayment`, the free read-only twin of `willPay`, from the customer's address, and show the contract's real answer. They don't send, for two reasons:
+- Our vault is unfunded, so the network would turn the request away.
+- Sending would use real quota.
+
+The page says so. It holds no keys. The demo passes in `web/src/data/passes.json` are signed for A and B only, so nobody else can use them (`BadVoucher`).
+
+```bash
+npm run make-passes            # optional: re-sign the demo passes with OWNER_PRIVATE_KEY (free, sends nothing)
+cd web && npm ci && npm run dev  # http://localhost:5173/shop/1
+```
+
+Not built: the currency selector from the design (it was cut for time), and a live payments list (there are no payments until the vault is funded).
+
 ## Reuse it
 
 ### Deploy your own sponsor
@@ -254,13 +287,15 @@ const { raw } = await signSponsored(customer, {
 - **One shop's customers are processed one after another.** The shop's daily budget is one storage slot, so they can't run in parallel; different shops and customers can.
 - **The operator is trusted.** Budgets come from its vault, and it can pause any shop. Ownership moves in two steps.
 - **New wallets need a first touch.** On Atlantic, an address that has never held PHRS is refused (`80004`). In production the shop sends 1 wei first. The assigned A/B/C accounts didn't need it.
-- **Not built yet:** the TypeScript SDK and the small web app (pay page and shop page) are next on our list.
+- **Not built yet:** a packaged TypeScript SDK. The reusable pieces are in `scripts/lib/` (0x53 encoder, pass signing, previews).
+- **The web app is check-only.** It shows the live contract's decisions but doesn't send, because the vault is unfunded.
 
 ## Repository layout
 
 ```
 contracts/   Foundry project: PharoShopSponsor, IPharosPayer, tests (unit, fuzz, invariant), mocks
-scripts/     verify-boundaries (staged proof), verify-proof, rehearse, snapshot, warmup, 0x53 encoder
+scripts/     verify-boundaries (staged proof), verify-proof, rehearse, snapshot, warmup, make-passes, 0x53 encoder
+web/         customer pay page + shop page (Vite + React), deployed at pharoshop.vercel.app
 proof/       PROOF.md, FEE_ATTRIBUTION.md, proof.json, snapshots/
 docs/        ARCHITECTURE.md, ONCHAIN_PLAN.md, RESEARCH.md, CHALLENGE.md, DESIGN.md
 ```
