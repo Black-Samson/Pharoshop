@@ -5,7 +5,10 @@
   "description": "Shop-pays-gas checkout on Pharos Atlantic using native sponsored transactions (0x53)",
   "scripts": {
     "warmup": "node --env-file=.env scripts/warmup.mjs",
-    "snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs"
+    "snapshot": "node --env-file=.env scripts/snapshot-accounts.mjs",
+    "build:contracts": "cd contracts && forge build",
+    "verify": "node --env-file=.env scripts/verify-boundaries.mjs",
+    "rehearse": "node --env-file=.env scripts/rehearse.mjs"
   },
   "engines": {
     "node": ">=22"
