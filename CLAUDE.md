@@ -25,9 +25,17 @@ Research findings and their sources are in `docs/RESEARCH.md`.
   3. README + fee-attribution write-up
   4. small SDK
   5. small web app
+- **Vault not funded (decided 10 Dec 2026).** We won't get the ~20 PHRS our own vault needs.
+  The only PHRS is A/B/C's diagnostic balance (~0.02 each). So, as the starter kit allows:
+  - `PharoShopSponsor` is tested locally (89 tests), **deployed** to Atlantic, and its
+    `willPay` decisions are shown on chain by **calling it directly** (normal txs, the sender
+    pays its own gas). It is ready to sponsor live as soon as a vault is funded.
+  - The required real 0x53 boundary receipts and B's control go through **ChallengeSponsor**.
+  - The budget, order and safety rules are in `docs/ONCHAIN_PLAN.md`. Nothing is sent
+    without the owner's OK.
 - **Cut scope:**
-  - Gas refund ("fair accounting"): keep it only if the Phase 1 test passes quickly
-    (timebox ~2 hours). Otherwise use the fallback (below).
+  - Gas refund ("fair accounting"): **not built.** The on-chain probe needs PHRS we don't
+    have, so we use the fallback (worst-case reservation, below).
   - Web app: one customer pay page + one small shop page. No live proof page, no extra
     screens. The currency selector only if there is time left on 13 Dec.
 
@@ -75,6 +83,10 @@ customers should never have to buy a gas token to pay.
   starter example.
 - Test only our own contracts and our assigned accounts. Never test against official
   production payers (FaucetSponsor / TargetedSponsor) or anyone else's accounts.
+  **ChallengeSponsor** (`0xfa21…431B`) is the organizers' quota-exercise sponsor that holds the
+  A/B/C budgets (starter kit), so the 0x53 boundary cases use it. The rules' table calls
+  `0x78e4…dA66` (TargetedSponsor) the "core challenge sponsor", but it has no per-sender quota
+  and the kit says it isn't used for A/B/C. The README states this mismatch.
 - Gas token on Atlantic is **PHRS**. Rewards are paid in PROS (mainnet token).
 
 ## Accounts (no extra wallets)
@@ -84,13 +96,14 @@ everything with **fresh accounts** by swapping the values.
 
 | Key in `.env` | Role in PharoShop | Notes |
 |---|---|---|
-| `OWNER_PRIVATE_KEY` | Deploys `PharoShopSponsor`, funds/manages the vault, owns Shop A and Shop B, signs vouchers | The owner's own wallet |
-| `ACCOUNT_A_PRIVATE_KEY` | **Customer with quota.** Activated at Shop A, makes payments, also used for its own over-limit / wrong-target / gas-cap boundary tests | Assigned by organizers, pre-activated, small diagnostic PHRS |
-| `ACCOUNT_B_PRIVATE_KEY` | **Control customer.** Has its own quota; sends one clean sponsored payment that must succeed after the boundary tests | Assigned; keep it clean, no negative tests |
-| `ACCOUNT_C_PRIVATE_KEY` | **Zero-quota stranger.** Never given a voucher; tries to use A's voucher and to pay | Assigned; its diagnostic PHRS pays for its own declined txs |
+| `OWNER_PRIVATE_KEY` | **Signs vouchers off-chain** (free). Its address is the payout and pass signer of Shop A and Shop B. Would fund/manage the vault if PHRS arrives | The owner's own wallet. Holds 0 PHRS, not activated, **sends nothing** |
+| `ACCOUNT_A_PRIVATE_KEY` | **Customer with quota.** Holds a pass for both shops. Used for its own wrong-target / gas-cap / value / shop-budget boundary tests, and on ChallengeSponsor (0.02 PHRS budget) | Assigned by organizers, pre-activated, small diagnostic PHRS |
+| `ACCOUNT_B_PRIVATE_KEY` | **Control customer.** Sends exactly one clean sponsored tx, last (ChallengeSponsor, 0.01 PHRS budget) | Assigned; keep it clean: no negative tests, no other txs |
+| `ACCOUNT_C_PRIVATE_KEY` | **Zero-quota stranger** (no ChallengeSponsor budget, never given a pass). Tries to use A's identity/pass. **Also deploys `PharoShopSponsor` and is its operator**, because it has the most spare PHRS and that role doesn't affect its stranger tests | Assigned; its diagnostic PHRS pays for the deploy and its own declined txs |
 
-- Shop A and Shop B are two shops in our contract, both owned by `OWNER`. Their payout
-  addresses are just addresses (no extra keys).
+- Shop A and Shop B are two shops in our contract. C registers them (as operator and shop
+  owner). Passes are signed by the owner key, so C can't sign itself a pass. Payout addresses
+  are just addresses (no extra keys).
 - Assigned accounts are already activated (they exist on chain), so the 80004 trap
   doesn't hit them. For real-world customers, the README documents the onboarding touch
   (see Design). We do **not** create new wallets to demonstrate it.
@@ -124,8 +137,16 @@ everything with **fresh accounts** by swapping the values.
   `yParity` 0/1).
 - Writes in `willPay` serialize txs that touch the same slot. Per-customer slots are free;
   a per-shop budget slot serializes one shop's customers, which is acceptable here.
-- Unresolved: the official process for funding a self-deployed sponsor's vault (the rules
-  are silent; we ask on Discord).
+- Vault funding for a self-deployed sponsor: the rules are silent and we won't get PHRS, so
+  our vault stays unfunded (see "Deadline and scope").
+- **ChallengeSponsor** `0xfa219F1493D5ee63cEbC266327E40F0A299D431B` (read 10 Dec 2026): exactly
+  one call to ReferenceApp `0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983`, selector `run(uint256)`
+  `0xa444f5e9`, value 0, `gasLimit ≤ 300,000`. Reserves `gasLimit × maxFeePerGas` from the
+  sender's own `remainingBudgetWei`, emits `QuotaReserved`, has a view `checkPayment(ctx)`. It
+  ignores `payerData`. `run(0)` reverts `ZeroInput` (app revert after approval). Vault ≈ 410
+  PHRS at a 20 gwei cap.
+- Atlantic runs Cancun opcodes (PUSH0, MCOPY, TSTORE); `SELFDESTRUCT` and `CALLCODE` are
+  not supported.
 
 ## Payment coin
 
@@ -157,8 +178,11 @@ Contract `PharoShopSponsor` is both the **policy (`willPay`)** and the **app con
 - **Onboarding (real-world customers):** the shop hands over the voucher (QR). If the
   customer's address has never held PHRS, the shop first sends a 1-wei "touch" so the
   account exists (80004 rule). README explains this honestly. Assigned A/B/C don't need it.
-- **Activate once:** sponsored 0x53 → `activate(shopId, permitDeadline, v, r, s)`.
-  Records the customer for that shop and sets the USDC allowance via `permit`.
+- **Activate once:** sponsored 0x53 → `activate(shopId, allowance, permitDeadline, v, r, s)`.
+  Records the customer for that shop and sets a customer-chosen USDC allowance via `permit`.
+  Activation counts as one of the customer's daily sponsored actions.
+- Only the operator (contract owner) registers shops and sets their budgets and limits,
+  because every shop spends the operator's vault.
 - **Run gasless afterwards:** sponsored 0x53 → `pay(shopId, amount, orderId)` →
   `transferFrom(customer → shop payout)`, emits `Paid(shopId, customer, amount, orderId)`.
 - `willPay` checks, in order (return `false` with a readable reason via a view twin
@@ -200,6 +224,12 @@ Contract `PharoShopSponsor` is both the **policy (`willPay`)** and the **app con
   force-send declines, with A or C.
 
 ## Proof we must produce (boundary verification)
+
+> **Current plan (vault unfunded): `docs/ONCHAIN_PLAN.md`.** It replaces steps 1–8 below:
+> deploy our contract from C, exercise its `willPay` directly (P-steps), run the real 0x53
+> boundaries through ChallengeSponsor with A and C (S-steps), then B's control last. Steps 0,
+> 9 and 10 still apply, with ChallengeSponsor's vault as the settlement record. Steps 1–8 below
+> are the design for when our vault is funded.
 
 `scripts/verify-boundaries` (one command, reads all accounts and addresses from `.env`)
 runs on Atlantic and writes `proof/PROOF.md` + `proof/proof.json`. A reviewer must be able
