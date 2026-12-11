@@ -191,18 +191,20 @@ Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md). Expected 
 
 [pharoshop.vercel.app](https://pharoshop.vercel.app) is a small React app in [`web/`](web/) with two pages. Both read the deployed contract live.
 
-- **Customer pay page** (`/shop/1`, `/shop/2`) shows:
-  - the price as a signboard and the "Gas paid by Shop A" ribbon
-  - whether you're activated with the shop, and your free payments left today
-  - **Activate with this shop** and **Pay 10 USDC** buttons
-  - a list of refused requests to try. Each one shows the contract's real refusal name (`BadVoucher`, `TargetNotAllowed`, `GasLimitTooHigh`, `ValueNotAllowed`, `FeeTooHigh`, `NotActivated`, `ShopBudgetExhausted`) next to a plain-words message.
+- **Customer pay page** (`/shop/1`, `/shop/2`):
+  - **Left:** a phone-sized checkout card with the price signboard, "Gas paid by Shop A", activation status, free payments left today, and the **Activate with this shop** and **Pay 10 USDC** buttons.
+  - **Right:** "Try to break it" buttons (another wallet's pass, a different contract, too much gas, PHRS sent along, a higher gas price) and a live **Contract decisions** log.
 
-  You can view the page as Customer A, Customer B or stranger C, or paste any address.
+  Every answer lands in the log:
+  - approved in green;
+  - refused in red, with the contract's real rule name (`BadVoucher`, `TargetNotAllowed`, `GasLimitTooHigh`, `ValueNotAllowed`, `FeeTooHigh`, `NotActivated`, `ShopBudgetExhausted`) and a plain reason.
+
+  Each entry links to the on-chain proof transaction that shows the same decision. You can view the page as Customer A, Customer B or stranger C.
 - **Shop page** (`/dashboard/1`, `/dashboard/2`) shows:
   - the counter QR code
   - the gas budget left today
   - the vault against the 20 PHRS water level
-  - the shop's on-chain decisions from our proof, with explorer links
+  - the shop's on-chain decisions from our proof
   - the message a customer sees for every refusal reason
 
 **Check only, nothing is sent.** The buttons call `checkPayment`, the free read-only twin of `willPay`, from the customer's address, and show the contract's real answer. They don't send, for two reasons:
