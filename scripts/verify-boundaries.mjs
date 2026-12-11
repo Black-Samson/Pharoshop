@@ -61,7 +61,7 @@ const SHOP_B = { name: 'Shop B - phone repairs', budget: CTX_GAS * ONE_GWEI, lim
 const S_GAS = 100_000n; // gas limit of the 0x53 steps (S4 uses 300,001)
 
 const log = (...a) => console.log(...a);
-const fail = (msg) => { console.error(`\nSTOP: ${msg}`); save(); process.exit(2); };
+const fail = (msg) => { console.error(`\nSTOP: ${msg}`); if (BROADCAST) save(); process.exit(2); };
 const head = (t) => log(`\n=== ${t} ===`);
 
 // ------------------------------------------------------------------------------------------------
@@ -129,6 +129,21 @@ function requireStage(name) {
   if (!proof.stages[name]?.complete) fail(`stage "${name}" isn't complete yet. Run it first (with --broadcast).`);
 }
 
+/** Each sending account must exist on chain and hold PHRS. Dry run: warn. Broadcast: stop. */
+async function accountCheck(senders) {
+  const problems = [];
+  for (const role of senders) {
+    const bal = await client.getBalance({ address: roles[role] });
+    const exists = await isExist(roles[role]);
+    log(`  account ${role} ${roles[role]}: ${phrs(bal)}${exists === null ? '' : `, activated ${exists}`}`);
+    if (bal === 0n) problems.push(`${role} has no PHRS. Use the A/B/C accounts assigned at registration (they come pre-activated with a small diagnostic PHRS balance).`);
+    else if (exists === false) problems.push(`${role} is not activated on Atlantic (never held PHRS), so the node refuses its transactions (errcode 80004).`);
+  }
+  for (const p of problems) log(`  ! ${p}`);
+  if (problems.length && BROADCAST) fail('fix the accounts above first');
+  return problems.length === 0;
+}
+
 /** The sender must keep FLOOR_WEI after paying the worst case of this step. */
 async function checkFloor(role, worstWei) {
   const bal = await client.getBalance({ address: roles[role] });
@@ -168,7 +183,14 @@ async function normalStep(step, build, extraReads) {
 
   const { to, data } = await build();
   const from = roles[step.from];
-  const estimate = await estimateGas(RPC, { from, to, data });
+  let estimate;
+  try {
+    estimate = await estimateGas(RPC, { from, to, data });
+  } catch (err) {
+    if (BROADCAST) throw err;
+    log(`  ${step.id}: ${step.label}\n  gas estimate not possible: ${err.message}`);
+    return { ...step, dryRun: true, gasEstimate: null };
+  }
   const gas = (estimate * 12n) / 10n;
   log(`  ${step.id}: ${step.label}`);
   log(`  gas estimate ${estimate}, limit ${gas} → costs ≤ ${phrs(gas * ONE_GWEI)} (plan ${phrs(step.planWei)})`);
@@ -232,6 +254,7 @@ async function stageDeploy() {
   head(`Stage deploy ${BROADCAST ? '(BROADCAST)' : '(dry run)'} on ${LOCAL ? 'local rehearsal chain' : RPC}`);
   const chain = await client.getChainId();
   if (BigInt(chain) !== CHAIN_ID) fail(`wrong chain ${chain}`);
+  await accountCheck(['C']);
 
   if (!proof.snapshots?.before) {
     const before = await snapshot('before-proof');
@@ -289,6 +312,7 @@ async function stageDeploy() {
 async function stageDirect() {
   head(`Stage direct ${BROADCAST ? '(BROADCAST)' : '(dry run)'}`);
   requireStage('deploy');
+  await accountCheck(['A', 'C']);
   const validUntil = BigInt(Math.floor(Date.now() / 1000) + 7 * 86400);
   proof.sponsor.passValidUntil ??= validUntil.toString();
   const until = BigInt(proof.sponsor.passValidUntil);
@@ -430,6 +454,7 @@ async function stage53(stage) {
   if (LOCAL) fail('0x53 stages need Atlantic (ChallengeSponsor does not exist on a local chain)');
   if (BROADCAST) requireStage(stage === 'control' ? 'boundaries' : 'direct');
   if (await challengeRead('paused', [])) fail('ChallengeSponsor is paused');
+  await accountCheck(stage === 'control' ? ['B'] : ['A', 'C']);
 
   for (const st of S_STEPS.filter((s) => s.stage === stage)) {
     log('');
@@ -452,6 +477,9 @@ async function stage53(stage) {
     const worst = tx.gasLimit * ONE_GWEI + tx.value;
     log(`  if declined, ${st.from} pays at most ${phrs(worst)} (full gas limit${tx.value ? ' + value' : ''})`);
     await checkFloor(st.from, worst);
+    if (!ok && decision === 'InsufficientBudget' && st.from !== 'C') {
+      log(`  ! ${st.from} has no ChallengeSponsor budget. The organizers grant budgets to registered A and B accounts; an address that was never granted behaves like C.`);
+    }
     if (!ok) {
       if (!BROADCAST) { log('  (dry run: this would stop the broadcast)'); continue; }
       fail(`${st.id} preview "${decision}" differs from expected "${st.expect}"`);
@@ -619,8 +647,12 @@ function proofMd(all, recon) {
 }
 
 // ------------------------------------------------------------------------------------------------
-if (STAGE === 'deploy') await stageDeploy();
-else if (STAGE === 'direct') await stageDirect();
-else if (STAGE === 'boundaries' || STAGE === 'control') await stage53(STAGE);
-else await stageReport();
+try {
+  if (STAGE === 'deploy') await stageDeploy();
+  else if (STAGE === 'direct') await stageDirect();
+  else if (STAGE === 'boundaries' || STAGE === 'control') await stage53(STAGE);
+  else await stageReport();
+} catch (err) {
+  fail(`${err.shortMessage ?? err.message}${/fetch failed|timed out|took too long/i.test(err.message) ? '\n  The RPC did not answer (public limit: 500 requests / 5 min). Wait a few minutes and rerun; sent steps are never resent.' : ''}`);
+}
 if (!BROADCAST && STAGE !== 'report') log(`\nDRY RUN: nothing was sent. Add --broadcast to send this stage.`);
