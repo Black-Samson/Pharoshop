@@ -129,6 +129,29 @@ Free reads (`eth_call`, `eth_getProof`, balances) cost nothing and are used befo
 4. **B's control, last:** S7.
 5. **Snapshot after**, the fee-attribution report and `verify-proof` (all free).
 
+## How to run it (one stage at a time, with a pause after each)
+
+Each stage is a separate command. Without `--broadcast` it's a dry run (free reads and previews
+only). A stage refuses to broadcast until the one before it is complete.
+
+```bash
+npm run build:contracts                                   # compile PharoShopSponsor
+npm run rehearse                                          # stages deploy + direct on a throwaway local chain
+npm run verify -- --stage deploy                          # dry run on Atlantic
+npm run verify -- --stage deploy --broadcast              # P1–P3   → pause, check the explorer
+npm run verify -- --stage direct --broadcast              # P4–P10 + 12-rule preview table → pause
+npm run verify -- --stage boundaries --broadcast          # S1–S6   → pause
+npm run verify -- --stage control --broadcast             # S7, Account B, last → pause
+npm run verify -- --stage report                          # free: after-snapshot, reconciliation, fee attribution
+```
+
+The run ends with the **after snapshot** (`proof/snapshots/after-proof.json`), the quota
+reconciliation and **`proof/FEE_ATTRIBUTION.md`**: who paid each fee, from receipts and sender
+balances at N−1 and N, with the vault change as the settlement record.
+
+ChallengeSponsor quota check before sending (block 34,390,313): A has 0.02 and needs 0.0002 for
+its 2 approvals (1 %); B has 0.01 and needs 0.0001 (1 %). Not tight.
+
 ## Safety rules the script enforces
 
 - Before each send, the free preview must match what the step expects. Otherwise **stop**.
