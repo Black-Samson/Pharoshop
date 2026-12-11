@@ -99,6 +99,720 @@
         }
       ],
       "complete": true
+    },
+    "direct": {
+      "steps": [
+        {
+          "stage": "direct",
+          "id": "P4",
+          "from": "A",
+          "label": "A asks willPay for activate at Shop A with its own pass",
+          "expect": "approved",
+          "planWei": "170000000000000",
+          "preview": {
+            "ok": true,
+            "reason": "approved",
+            "shopId": "1",
+            "reservedWei": "200000000000000"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "1",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b24e58e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c0ae4ea0fb1050036e79c0be6846a2e7e7128029610492973b99997c0ea6af193d2bab9ced62163f7f6921525661f6fc036d3e12916d1d7235a33ebd46cbc42c1c00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "121391",
+          "gasLimit": "145669",
+          "hash": "0x92e7341feefdb5b031884d67bfdfba61f0f09077ce0ae2c20aba9d7da8e78848",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x92e7341feefdb5b031884d67bfdfba61f0f09077ce0ae2c20aba9d7da8e78848",
+          "block": "34393823",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "95771",
+            "effectiveGasPrice": "1000000000",
+            "fee": "95771000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19979000000000000",
+            "afterWei": "19883229000000000",
+            "deltaWei": "-95771000000000"
+          },
+          "counters": {
+            "shopId": "1",
+            "before": {
+              "shopSpentWei": "0",
+              "customerUsed": "0"
+            },
+            "after": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": {
+              "reservedWei": "200000000000000"
+            },
+            "customerUsedDelta": "1",
+            "shopSpentDeltaWei": "200000000000000"
+          },
+          "outcome": "approved",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P5",
+          "from": "C",
+          "label": "C asks willPay for activate at Shop A carrying A's pass (identity)",
+          "expect": "BadVoucher",
+          "planWei": "100000000000000",
+          "preview": {
+            "ok": false,
+            "reason": "BadVoucher",
+            "shopId": "1",
+            "reservedWei": "0"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "nonce": "4",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b24e58e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c0ae4ea0fb1050036e79c0be6846a2e7e7128029610492973b99997c0ea6af193d2bab9ced62163f7f6921525661f6fc036d3e12916d1d7235a33ebd46cbc42c1c00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "54441",
+          "gasLimit": "65329",
+          "hash": "0xdde60a346850e0d7a08211f287280cf1228b380eb73fff15031c9fd169459636",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xdde60a346850e0d7a08211f287280cf1228b380eb73fff15031c9fd169459636",
+          "block": "34393835",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "41683",
+            "effectiveGasPrice": "1000000000",
+            "fee": "41683000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "C",
+            "address": "0xf1B859a703177ca6EAbA8C46d68a5FB52CdF9ecC",
+            "beforeWei": "16221540000000000",
+            "afterWei": "16179857000000000",
+            "deltaWei": "-41683000000000"
+          },
+          "counters": {
+            "shopId": "1",
+            "before": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "0"
+            },
+            "after": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "0"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": null,
+            "customerUsedDelta": "0",
+            "shopSpentDeltaWei": "0"
+          },
+          "outcome": "refused",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P6",
+          "from": "A",
+          "label": "A asks willPay for a call to USDC transfer (call isolation)",
+          "expect": "TargetNotAllowed",
+          "planWei": "100000000000000",
+          "preview": {
+            "ok": false,
+            "reason": "TargetNotAllowed",
+            "shopId": "0",
+            "reservedWei": "0"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "2",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B",
+                "value": "0",
+                "data": "0xa9059cbb000000000000000000000000f1b859a703177ca6eaba8c46d68a5fb52cdf9ecc0000000000000000000000000000000000000000000000000000000000000001"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b24e58e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c0ae4ea0fb1050036e79c0be6846a2e7e7128029610492973b99997c0ea6af193d2bab9ced62163f7f6921525661f6fc036d3e12916d1d7235a33ebd46cbc42c1c00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "44435",
+          "gasLimit": "53322",
+          "hash": "0xcb885da46711d3f6f29050ea92eea836c5355166fc8cf112f9ff51d3c188f58e",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xcb885da46711d3f6f29050ea92eea836c5355166fc8cf112f9ff51d3c188f58e",
+          "block": "34393848",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "34160",
+            "effectiveGasPrice": "1000000000",
+            "fee": "34160000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19883229000000000",
+            "afterWei": "19849069000000000",
+            "deltaWei": "-34160000000000"
+          },
+          "counters": {
+            "shopId": "0",
+            "before": {
+              "shopSpentWei": "0",
+              "customerUsed": "0"
+            },
+            "after": {
+              "shopSpentWei": "0",
+              "customerUsed": "0"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": null,
+            "customerUsedDelta": "0",
+            "shopSpentDeltaWei": "0"
+          },
+          "outcome": "refused",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P7",
+          "from": "A",
+          "label": "A asks willPay with gasLimit 300,001 (gas cap)",
+          "expect": "GasLimitTooHigh",
+          "planWei": "100000000000000",
+          "preview": {
+            "ok": false,
+            "reason": "GasLimitTooHigh",
+            "shopId": "1",
+            "reservedWei": "0"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "3",
+            "gasLimit": "300001",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b24e58e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c0ae4ea0fb1050036e79c0be6846a2e7e7128029610492973b99997c0ea6af193d2bab9ced62163f7f6921525661f6fc036d3e12916d1d7235a33ebd46cbc42c1c00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "57322",
+          "gasLimit": "68786",
+          "hash": "0x9cd3dfbd7ce58041af50d8f1c9a2c30c3f979c4da1a03d98ced7119d0f6c1fd7",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0x9cd3dfbd7ce58041af50d8f1c9a2c30c3f979c4da1a03d98ced7119d0f6c1fd7",
+          "block": "34393862",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "44010",
+            "effectiveGasPrice": "1000000000",
+            "fee": "44010000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19849069000000000",
+            "afterWei": "19805059000000000",
+            "deltaWei": "-44010000000000"
+          },
+          "counters": {
+            "shopId": "1",
+            "before": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            },
+            "after": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": null,
+            "customerUsedDelta": "0",
+            "shopSpentDeltaWei": "0"
+          },
+          "outcome": "refused",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P8",
+          "from": "A",
+          "label": "A asks willPay for activate at Shop B (uses Shop B's whole day budget)",
+          "expect": "approved",
+          "planWei": "170000000000000",
+          "preview": {
+            "ok": true,
+            "reason": "approved",
+            "shopId": "2",
+            "reservedWei": "200000000000000"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "4",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000006b24e58e0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004157d4b6b9da1a08b698038f62e587aba72a481f00ba124e3c1d7786e8a605f1595a9a7bacd24916b28cd6c2900b48cf9f0859f45b979ace9a268e8948959d54601b00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "121376",
+          "gasLimit": "145651",
+          "hash": "0xcfc34d941e8fd473ee050367847e8dc9ce71f2d62981920d6456e8fa76371ff8",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xcfc34d941e8fd473ee050367847e8dc9ce71f2d62981920d6456e8fa76371ff8",
+          "block": "34393874",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "95759",
+            "effectiveGasPrice": "1000000000",
+            "fee": "95759000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19805059000000000",
+            "afterWei": "19709300000000000",
+            "deltaWei": "-95759000000000"
+          },
+          "counters": {
+            "shopId": "2",
+            "before": {
+              "shopSpentWei": "0",
+              "customerUsed": "0"
+            },
+            "after": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": {
+              "reservedWei": "200000000000000"
+            },
+            "customerUsedDelta": "1",
+            "shopSpentDeltaWei": "200000000000000"
+          },
+          "outcome": "approved",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P9",
+          "from": "A",
+          "label": "A asks again at Shop B (shop budget)",
+          "expect": "ShopBudgetExhausted",
+          "planWei": "100000000000000",
+          "preview": {
+            "ok": false,
+            "reason": "ShopBudgetExhausted",
+            "shopId": "2",
+            "reservedWei": "0"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "5",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000006b24e58e0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004157d4b6b9da1a08b698038f62e587aba72a481f00ba124e3c1d7786e8a605f1595a9a7bacd24916b28cd6c2900b48cf9f0859f45b979ace9a268e8948959d54601b00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "66311",
+          "gasLimit": "79573",
+          "hash": "0xceda66f96dda0da758bb32d3b4a3f80b6d385a63202d0f74cf03d75e96bf9378",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xceda66f96dda0da758bb32d3b4a3f80b6d385a63202d0f74cf03d75e96bf9378",
+          "block": "34393915",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "51272",
+            "effectiveGasPrice": "1000000000",
+            "fee": "51272000000000",
+            "logs": 0,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19709300000000000",
+            "afterWei": "19658028000000000",
+            "deltaWei": "-51272000000000"
+          },
+          "counters": {
+            "shopId": "2",
+            "before": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            },
+            "after": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": null,
+            "customerUsedDelta": "0",
+            "shopSpentDeltaWei": "0"
+          },
+          "outcome": "refused",
+          "matchesExpectation": true
+        },
+        {
+          "stage": "direct",
+          "id": "P10",
+          "from": "A",
+          "label": "A asks again at Shop A (Shop A unaffected by Shop B)",
+          "expect": "approved",
+          "planWei": "170000000000000",
+          "preview": {
+            "ok": true,
+            "reason": "approved",
+            "shopId": "1",
+            "reservedWei": "200000000000000"
+          },
+          "context": {
+            "chainId": "688689",
+            "sender": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "nonce": "6",
+            "gasLimit": "200000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "0",
+            "calls": [
+              {
+                "to": "0x344d7d63c90c2853f293eaec7f0592a1821c0d2d",
+                "value": "0",
+                "data": "0x71697678000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "payerData": "0x0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000006b24e58e00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041c0ae4ea0fb1050036e79c0be6846a2e7e7128029610492973b99997c0ea6af193d2bab9ced62163f7f6921525661f6fc036d3e12916d1d7235a33ebd46cbc42c1c00000000000000000000000000000000000000000000000000000000000000"
+          },
+          "gasEstimate": "78625",
+          "gasLimit": "94350",
+          "hash": "0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526",
+          "explorer": "https://atlantic.pharosscan.xyz/tx/0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526",
+          "block": "34393931",
+          "receipt": {
+            "type": "eip1559",
+            "status": "success",
+            "gasUsed": "61221",
+            "effectiveGasPrice": "1000000000",
+            "fee": "61221000000000",
+            "logs": 1,
+            "contractAddress": null
+          },
+          "sender": {
+            "role": "A",
+            "address": "0xaDfa0CFC692C638dF3EA730fEF2B2D0C07359f8C",
+            "beforeWei": "19658028000000000",
+            "afterWei": "19596807000000000",
+            "deltaWei": "-61221000000000"
+          },
+          "counters": {
+            "shopId": "1",
+            "before": {
+              "shopSpentWei": "200000000000000",
+              "customerUsed": "1"
+            },
+            "after": {
+              "shopSpentWei": "400000000000000",
+              "customerUsed": "2"
+            }
+          },
+          "paidBy": "sender (normal transaction)",
+          "decision": {
+            "sponsoredEvent": {
+              "reservedWei": "200000000000000"
+            },
+            "customerUsedDelta": "1",
+            "shopSpentDeltaWei": "200000000000000"
+          },
+          "outcome": "approved",
+          "matchesExpectation": true
+        }
+      ],
+      "rulePreviews": {
+        "block": "34393940",
+        "rows": [
+          {
+            "rule": 1,
+            "kind": "allowed",
+            "label": "A asks for itself",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 1,
+            "kind": "refused",
+            "label": "C asks on A's behalf",
+            "caller": "C",
+            "result": "NotSender",
+            "asExpected": true
+          },
+          {
+            "rule": 2,
+            "kind": "allowed",
+            "label": "chain 688689",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 2,
+            "kind": "refused",
+            "label": "another chain id",
+            "caller": "A",
+            "result": "WrongChain",
+            "asExpected": true
+          },
+          {
+            "rule": 3,
+            "kind": "allowed",
+            "label": "one call",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 3,
+            "kind": "refused",
+            "label": "two calls",
+            "caller": "A",
+            "result": "NotSingleCall",
+            "asExpected": true
+          },
+          {
+            "rule": 4,
+            "kind": "allowed",
+            "label": "target is PharoShopSponsor",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 4,
+            "kind": "refused",
+            "label": "target is USDC",
+            "caller": "A",
+            "result": "TargetNotAllowed",
+            "asExpected": true
+          },
+          {
+            "rule": 5,
+            "kind": "allowed",
+            "label": "value 0",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 5,
+            "kind": "refused",
+            "label": "value 1 wei",
+            "caller": "A",
+            "result": "ValueNotAllowed",
+            "asExpected": true
+          },
+          {
+            "rule": 6,
+            "kind": "allowed",
+            "label": "activate before activation",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 6,
+            "kind": "refused",
+            "label": "pay before activation",
+            "caller": "A",
+            "result": "NotActivated",
+            "asExpected": true
+          },
+          {
+            "rule": 6,
+            "kind": "refused",
+            "label": "operator function setShopPaused",
+            "caller": "A",
+            "result": "SelectorNotAllowed",
+            "asExpected": true
+          },
+          {
+            "rule": 7,
+            "kind": "allowed",
+            "label": "Shop A exists and is open",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 7,
+            "kind": "refused",
+            "label": "unknown shop 99",
+            "caller": "A",
+            "result": "UnknownShop",
+            "asExpected": true
+          },
+          {
+            "rule": 8,
+            "kind": "allowed",
+            "label": "own pass",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 8,
+            "kind": "refused",
+            "label": "C carries A's pass",
+            "caller": "C",
+            "result": "BadVoucher",
+            "asExpected": true
+          },
+          {
+            "rule": 8,
+            "kind": "refused",
+            "label": "expired pass",
+            "caller": "A",
+            "result": "VoucherExpired",
+            "asExpected": true
+          },
+          {
+            "rule": 8,
+            "kind": "refused",
+            "label": "pass signed by A itself",
+            "caller": "A",
+            "result": "BadVoucher",
+            "asExpected": true
+          },
+          {
+            "rule": 9,
+            "kind": "allowed",
+            "label": "gasLimit 300,000 (= cap)",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 9,
+            "kind": "refused",
+            "label": "gasLimit 300,001",
+            "caller": "A",
+            "result": "GasLimitTooHigh",
+            "asExpected": true
+          },
+          {
+            "rule": 10,
+            "kind": "allowed",
+            "label": "maxFeePerGas 1 gwei (= cap)",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 10,
+            "kind": "refused",
+            "label": "maxFeePerGas 1 gwei + 1 wei",
+            "caller": "A",
+            "result": "FeeTooHigh",
+            "asExpected": true
+          },
+          {
+            "rule": 11,
+            "kind": "allowed",
+            "label": "A has actions left today at Shop A",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 12,
+            "kind": "allowed",
+            "label": "Shop A budget covers 200k gas",
+            "caller": "A",
+            "result": "approved",
+            "asExpected": true
+          },
+          {
+            "rule": 12,
+            "kind": "refused",
+            "label": "Shop B budget used up (after P8)",
+            "caller": "A",
+            "result": "ShopBudgetExhausted",
+            "asExpected": true
+          }
+        ]
+      },
+      "complete": true
     }
   },
   "snapshots": {
@@ -166,6 +880,7 @@
     "shops": {
       "shopA": "1",
       "shopB": "2"
-    }
+    },
+    "passValidUntil": "1797580174"
   }
 }
