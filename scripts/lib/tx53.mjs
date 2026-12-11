@@ -33,7 +33,7 @@ export const txUrl = (h) => `${EXPLORER}/tx/${h}`;
 
 export function makeClient(rpcUrl = DEFAULT_RPC) {
   // The public Atlantic RPC sometimes takes ~20 s on a cold first request; viem's default is 10 s.
-  return createPublicClient({ transport: http(rpcUrl, { timeout: 45_000 }) });
+  return createPublicClient({ transport: http(rpcUrl, { timeout: 45_000, retryCount: 5, retryDelay: 2_000 }) });
 }
 
 /** The 11 unsigned fields, in spec order. */
@@ -54,13 +54,22 @@ export async function signSponsored(account, tx) {
 }
 
 /** Raw JSON-RPC call that returns { result } or { error } without throwing. */
+/** Network failures (no answer at all) are retried up to 5 times; node errors are returned as is. */
 export async function rpcRaw(rpcUrl, method, params) {
-  const res = await fetch(rpcUrl, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
-  return res.json();
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(rpcUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        signal: AbortSignal.timeout(45_000),
+      });
+      return await res.json();
+    } catch (err) {
+      if (attempt >= 5) throw err;
+      await new Promise((r) => setTimeout(r, 2_000 * attempt));
+    }
+  }
 }
 
 /** Does the account exist in Pharos state? (Pharos-specific eth_getProof field.) */
