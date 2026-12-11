@@ -303,7 +303,7 @@ async function stageDeploy() {
   proof.stages.deploy.complete = true;
   save();
   log('\nStage deploy done. Check the deploy and the two shops on the explorer, then run the next stage:');
-  log('  npm run verify -- --stage direct            (dry run)');
+  log('  npm run verify:policy:direct            (dry run)');
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -383,7 +383,7 @@ async function stageDirect() {
     proof.stages.direct.complete = true;
     save();
     log('\nStage direct done. Check the P4–P10 transactions, then dry-run the next stage:');
-    log('  npm run verify -- --stage boundaries');
+    log('  npm run verify:boundaries');
   }
 }
 
@@ -534,8 +534,8 @@ async function stage53(stage) {
     proof.stages[stage].complete = true;
     save();
     log(stage === 'boundaries'
-      ? `\nStage boundaries done. Check S1–S6, then dry-run B's control:\n  npm run verify -- --stage control`
-      : `\nStage control done. Write the report (free):\n  npm run verify -- --stage report`);
+      ? `\nStage boundaries done. Check S1–S6, then dry-run B's control:\n  npm run verify:control`
+      : `\nStage control done. Write the report (free):\n  npm run verify:report`);
   }
 }
 

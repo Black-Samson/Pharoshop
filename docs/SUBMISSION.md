@@ -65,7 +65,11 @@ P7 gas cap -> GasLimitTooHigh: https://atlantic.pharosscan.xyz/tx/0x9cd3dfbd7ce5
 P9 shop budget -> ShopBudgetExhausted: https://atlantic.pharosscan.xyz/tx/0xceda66f96dda0da758bb32d3b4a3f80b6d385a63202d0f74cf03d75e96bf9378
 P10 other shop unaffected -> approved: https://atlantic.pharosscan.xyz/tx/0xa6cbda619ab59e986d9f5f95a369c9412dba128d2a6900acd3dd8b1eb9943526
 
-Re-check all 17 from chain, no keys: npm run verify-proof
+Official warmup, Step 1 (C via FaucetSponsor):
+valid, sponsor paid: https://atlantic.pharosscan.xyz/tx/0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2
+intentionally refused, C paid: https://atlantic.pharosscan.xyz/tx/0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01
+
+Re-check all 19 from chain, no keys: npm run verify-proof
 ```
 
 ### 10. Please Confirm the Following before Submission
@@ -100,7 +104,7 @@ Re-check all 17 from chain, no keys: npm run verify-proof
 ## Before you press Submit
 
 1. Record the video (`docs/DEMO_SCRIPT.md`), upload it as Unlisted, and paste the link above.
-2. Run `npm run verify-proof`. It should end with "All 17 transactions re-verified from chain."
+2. Run `npm run verify-proof`. It should end with "All 19 transactions re-verified from chain, and the 4 exact edges hold."
 3. Open https://pharoshop.vercel.app/shop/1 and check that it loads.
 4. Copy the latest commit hash into field 7.
 5. Submit by **14 Dec 2026** (our internal deadline). The official window closes 17 Dec.

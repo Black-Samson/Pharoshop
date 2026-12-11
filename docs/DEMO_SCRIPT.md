@@ -54,10 +54,10 @@ Then switch to **Shop B** in the top bar and press **Activate with this shop**: 
 **Show:**
 - The shop page for Shop B: the vault "0 of 20 PHRS", then the on-chain decisions table.
 - The README proof tables. Click S7 to open it on the explorer.
-- The terminal: run `npm run verify-proof` and let it scroll to "All 17 transactions re-verified from chain."
+- The terminal: run `npm run verify-proof` and let it scroll to "All 19 transactions re-verified from chain, and the 4 exact edges hold."
 
 **Say:**
-> "The required evidence is on chain. Our contract was deployed to Atlantic and its decisions recorded directly: approvals, a forged identity, a wrong target, a gas cap and a shop budget. The real 0x53 boundary cases ran through the organizers' ChallengeSponsor: identity, wrong function, gas cap and value were declined, and those senders paid their own gas. Account B's clean control ran last: approved, B's balance unchanged, and its quota untouched until then. The fee-attribution write-up reconciles each fee from receipts and balances, not just the vault. And anyone can re-check all of it: verify-proof re-reads all seventeen transactions from the chain with no keys. A hundred and twenty-four checks, all passing."
+> "The required evidence is on chain. Our contract was deployed to Atlantic and its decisions recorded directly: approvals, a forged identity, a wrong target, a gas cap and a shop budget. The real 0x53 boundary cases ran through the organizers' ChallengeSponsor: identity, wrong function, gas cap and value were declined, and those senders paid their own gas. Account B's clean control ran last: approved, B's balance unchanged, and its quota untouched until then. The fee-attribution write-up reconciles each fee from receipts and balances, not just the vault. And anyone can re-check all of it: verify-proof re-reads all nineteen transactions from the chain, including the official warmup, with no keys, and re-checks the exact gas and fee limits. Everything passes."
 
 ## 5. Reuse it (2:15–2:40)
 

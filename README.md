@@ -1,4 +1,4 @@
-# PharoShop
+<h1 align="center"><img src="brand/pharoshop-wordmark.png" alt="PharoShop: the shop pays the gas." width="520"></h1>
 
 **A shop-pays-gas checkout for Pharos.** Customers pay a shop in test USDC and never need a gas token: every payment is a Pharos native sponsored transaction (type `0x53`), and a reusable `willPay` policy contract decides, on chain, which payments the shop's gas vault will cover.
 
@@ -67,7 +67,7 @@ If all 12 pass, `willPay` reserves `gasLimit × maxFeePerGas` from the shop's da
 
 ## On-chain proof (Atlantic, 11 Dec 2026)
 
-**17 transactions, all as expected, no discrepancies.** `npm run verify-proof` re-reads every one from the chain and re-checks 124 claims (free, no keys needed).
+**19 transactions, all as expected, no discrepancies**: 17 for the proof below and 2 for the official warmup. `npm run verify-proof` re-reads every one from the chain, re-checks each claim and re-runs the 4 exact-edge checks (free, no keys needed).
 
 ### Real sponsored (`0x53`) boundary cases through ChallengeSponsor
 
@@ -98,6 +98,28 @@ If all 12 pass, `willPay` reserves `gasLimit × maxFeePerGas` from the shop's da
 
 The same run read all 12 rules from the deployed contract with `checkPayment` (26 allowed/refused cases, all as expected). They are stored in `proof/proof.json` under `stages.direct.rulePreviews`.
 
+### Exact edges (free `checkPayment` calls, nothing sent)
+
+These checks ask the deployed contract about A's own request at Shop A, changing only the gas limit or the fee. Run them with `npm run verify:edges` (no keys needed); the last result is in [proof/edges.json](proof/edges.json).
+
+| Request | Answer |
+|---|---|
+| gas limit **300,000** (= cap) | approved |
+| gas limit **300,001** (cap + 1) | refused `GasLimitTooHigh` |
+| max fee **1 gwei** (= cap) | approved |
+| max fee **2 gwei** (above cap) | refused `FeeTooHigh` |
+
+### Official warmup (rules Step 1, account C via FaucetSponsor)
+
+Full table: [proof/WARMUP.md](proof/WARMUP.md). C is activated (`isExist = true`). Both transactions call `FaucetSponsor.currentPeriod()`.
+
+| Step | Tx | Result | Who paid the gas |
+|---|---|---|---|
+| Valid sponsored tx (gas limit 9,950,000) | [0xdb00e522…](https://atlantic.pharosscan.xyz/tx/0xdb00e5225a0a5f3bbb1e30096330621ff7981167814816bf30d6df8e26ab81b2) | approved, 60,527 gas | FaucetSponsor's vault; C's balance unchanged |
+| Intentionally refused (gas limit 100,000) | [0x6b81f086…](https://atlantic.pharosscan.xyz/tx/0x6b81f0868e35b801865063f5f4931121783f8f9a61dc801e5b638106e9b29b01) | declined, status 0 | C (34,942 gas = 0.000035 PHRS) |
+
+FaucetSponsor charges the daily allowance (0.01 PHRS) for the **full gas limit**, while the vault pays only the gas used. So step 1 used 0.00995 of the allowance, and step 2 asked for more than was left. This kept C's worst-case cost at 0.0001 PHRS.
+
 ### Fee attribution (summary)
 
 Full table: [proof/FEE_ATTRIBUTION.md](proof/FEE_ATTRIBUTION.md). Each claim comes from the receipt and the sender's balance at block N−1 and N, with the vault change as the settlement record. The vault change alone is never used as proof.
@@ -118,7 +140,10 @@ Full table: [proof/FEE_ATTRIBUTION.md](proof/FEE_ATTRIBUTION.md). Each claim com
 - **PharoShopSponsor counters:** Shop A 2 approvals, 0.0004 reserved; Shop B 1 approval, 0.0002 reserved. These match the receipts exactly.
 - **Each sponsored transaction was the only one naming ChallengeSponsor in its block**, so the vault change ties to it exactly.
 
-Snapshots: [initial accounts](proof/snapshots/initial.json), [before the proof](proof/snapshots/before-proof.json), [after the proof](proof/snapshots/after-proof.json).
+Snapshots (balances, nonces, activation **and quotas**):
+- [initial accounts](proof/snapshots/initial.json) (10 Dec, block 34308510). The ChallengeSponsor budgets read 0 here, because the organizers granted them after this block. The FaucetSponsor allowance was 0.01 each.
+- [before the proof](proof/snapshots/before-proof.json) (budgets: A 0.02, B 0.01, C 0)
+- [after the proof](proof/snapshots/after-proof.json) (adds PharoShopSponsor's shop budgets and customer counters)
 
 ### Addresses
 
@@ -144,7 +169,8 @@ git clone --recurse-submodules https://github.com/Black-Samson/pharoshop.git
 cd pharoshop
 npm ci
 npm run build:contracts
-npm run verify-proof            # re-reads all 17 transactions from Atlantic and re-checks every claim
+npm run verify-proof            # re-reads all 19 transactions from Atlantic and re-checks every claim + the 4 edges
+npm run verify:edges            # just the 4 exact-edge checks (free)
 ```
 
 ### 2. Run the tests
@@ -155,35 +181,41 @@ cd contracts && forge test && cd ..   # 89 tests: unit, fuzz (1,000 runs each), 
 
 ### 3. Run the proof with your own accounts
 
-Use the A/B/C accounts assigned to you at registration. A and B need ChallengeSponsor budgets (the organizers grant them); C has none.
+Use the A/B/C accounts assigned to you at registration. A and B need ChallengeSponsor budgets (the organizers grant them); C has none. Fill in `.env` first:
 
 ```bash
 cp .env.example .env            # then fill in the four keys (see the comments in the file)
-npm run snapshot -- --out my-initial   # your initial account snapshot → proof/snapshots/my-initial.json
-npm run rehearse                # stages deploy + direct on a throwaway local chain (sends nothing to Atlantic)
+npm run rehearse                # deploy + direct stages on a throwaway local chain (sends nothing to Atlantic)
 ```
 
-Then, **one stage at a time**, dry run first (no `--broadcast` = nothing is sent), always into **your own folder**:
+**One command for everything.** It writes to `runs/mine/` (never to our `proof/`). Without `--broadcast` it's a dry run and sends nothing:
 
 ```bash
-npm run verify -- --out runs/mine --stage deploy                  # dry run: previews and gas estimates
-npm run verify -- --out runs/mine --stage deploy --broadcast      # C deploys + registers 2 shops (~0.004 PHRS)
-npm run verify -- --out runs/mine --stage direct --broadcast      # 7 direct willPay calls (A, C)
-npm run verify -- --out runs/mine --stage boundaries --broadcast  # 6 real 0x53 via ChallengeSponsor (A, C)
-npm run verify -- --out runs/mine --stage control --broadcast     # Account B's control, last
-npm run verify -- --out runs/mine --stage report                  # free: after-snapshot + FEE_ATTRIBUTION.md
-npm run verify-proof -- --file runs/mine/proof.json
+npm run verify:all                  # dry run: every group previewed, nothing sent
+npm run verify:all -- --broadcast   # sends: about 0.004 PHRS from C, 0.0005 from A, nothing from B
 ```
 
-The `direct` stage can only be dry-run after a real deploy; `npm run rehearse` is how you try it beforehand.
+**Or one group at a time.** Add `-- --out runs/mine --broadcast` to send (dry run without `--broadcast`):
 
-The script:
-- previews every step before sending, and stops at the first surprise;
-- keeps at least 0.01 PHRS in every account;
-- only ever sends B its one control transaction;
-- saves after every step, so a rerun never sends twice.
+| Command | What it does | Who sends |
+|---|---|---|
+| `npm run verify:snapshot -- --path runs/mine/snapshot-initial.json` | initial snapshot: balances, nonces, activation, ChallengeSponsor budgets, faucet allowance | nobody (free) |
+| `npm run verify:warmup -- --out runs/mine` | official Step 1 warmup: 1 valid + 1 refused 0x53 via FaucetSponsor | C |
+| `npm run verify:policy -- --out runs/mine` | deploy PharoShopSponsor + register Shop A and Shop B (P1–P3) | C |
+| `npm run verify:policy:direct -- --out runs/mine` | 7 direct `willPay` calls + the 12-rule preview table (P4–P10). Needs a sent deploy. | A, C |
+| `npm run verify:boundaries -- --out runs/mine` | 6 real 0x53 via ChallengeSponsor (S1–S6) | A, C |
+| `npm run verify:control -- --out runs/mine` | Account B's one clean control, last (S7) | B |
+| `npm run verify:report -- --out runs/mine` | after-snapshot, quota reconciliation, `FEE_ATTRIBUTION.md` | nobody (free) |
+| `npm run verify:edges -- --file runs/mine/proof.json` | the 4 exact-edge checks on your deployment | nobody (free) |
+| `npm run verify-proof -- --file runs/mine/proof.json --warmup runs/mine/warmup.json` | re-check everything from chain | nobody (free) |
 
-Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md). Expected total cost: about 0.004 PHRS from C and 0.0005 from A; B pays nothing.
+The scripts:
+- preview every step before sending, and stop at the first surprise;
+- keep at least 0.01 PHRS in every account;
+- only ever send B its one control transaction;
+- save after every step, so a rerun never sends twice.
+
+Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md).
 
 > The public RPC allows 500 requests per 5 minutes. If you hit connection timeouts, wait a few minutes and rerun. Steps already sent are never resent. A ZAN or Alchemy endpoint in `RPC_URL` avoids this.
 
@@ -201,6 +233,7 @@ Budget and safety rules: [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md). Expected 
 
   Each entry links to the on-chain proof transaction that shows the same decision. You can view the page as Customer A, Customer B or stranger C.
 - **Shop page** (`/dashboard/1`, `/dashboard/2`) shows:
+  - a **Who paid?** box: paste any Atlantic transaction hash. It shows the sender, the payer named, the gas fee and the sender's balance change at block N−1 vs N, and says whether the sponsor or the sender paid.
   - the counter QR code
   - the gas budget left today
   - the vault against the 20 PHRS water level
@@ -289,6 +322,7 @@ const { raw } = await signSponsored(customer, {
 - **One shop's customers are processed one after another.** The shop's daily budget is one storage slot, so they can't run in parallel; different shops and customers can.
 - **The operator is trusted.** Budgets come from its vault, and it can pause any shop. Ownership moves in two steps.
 - **New wallets need a first touch.** On Atlantic, an address that has never held PHRS is refused (`80004`). In production the shop sends 1 wei first. The assigned A/B/C accounts didn't need it.
+- **Optional concurrency bonus (rules §5C) not attempted.** It needs the organizers' dedicated race-pool sponsor (`PHAROS_RACE_POOL_SPONSOR` in the starter kit), and none was issued to our accounts. We didn't substitute ChallengeSponsor: it gives each account its own budget, so there is no shared last slot, and using it would spend base-round quota.
 - **Not built yet:** a packaged TypeScript SDK. The reusable pieces are in `scripts/lib/` (0x53 encoder, pass signing, previews).
 - **The web app is check-only.** It shows the live contract's decisions but doesn't send, because the vault is unfunded.
 
