@@ -27,3 +27,6 @@ Thumbs.db
 
 # Local rehearsal output (scripts/rehearse.mjs)
 proof/rehearsal/
+
+# Your own proof runs (npm run verify -- --out runs/<name>)
+runs/

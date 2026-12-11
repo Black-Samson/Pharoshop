@@ -47,6 +47,11 @@ const proof = existsSync(FILE)
   ? JSON.parse(readFileSync(FILE, 'utf8'))
   : { chainId: Number(CHAIN_ID), rpc: LOCAL ? 'local rehearsal chain' : RPC, accounts: roles, stages: {} };
 const save = () => writeFileSync(FILE, `${toJson(proof)}\n`);
+const sameAccounts = Object.entries(roles).every(([r, a]) => (proof.accounts?.[r] ?? '').toLowerCase() === a.toLowerCase());
+if (!sameAccounts) {
+  console.error(`${FILE} was made with other accounts. Use your own folder, for example: --out runs/my-run`);
+  process.exit(1);
+}
 
 // Configuration of our deployment (docs/ONCHAIN_PLAN.md)
 const GAS_LIMIT_CAP = 300_000n;
