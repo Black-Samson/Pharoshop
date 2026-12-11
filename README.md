@@ -25,13 +25,42 @@ need to buy a gas token just to pay.
 | Part | State |
 |---|---|
 | Research on Pharos sponsored transactions ([docs/RESEARCH.md](docs/RESEARCH.md)) | ✅ done |
-| `PharoShopSponsor` contract + tests | ⏳ in progress |
+| `PharoShopSponsor` contract + tests (89 passing: unit, fuzz, invariant) | ✅ done |
+| On-chain proof plan and PHRS budget ([docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md)) | ✅ written, waiting for approval |
+| Deploy `PharoShopSponsor` to Atlantic | ⏳ planned |
 | Boundary-verification script + on-chain proof | ⏳ planned |
 | TypeScript SDK (build, preflight and send `0x53`) | ⏳ planned |
 | Small web app (customer pay page, shop page) | ⏳ planned |
 
+## Honest status of the on-chain proof
+
+**Our sponsor's gas vault is not funded.** A self-deployed sponsor needs about 20 PHRS locked in
+the SponsorRegistry (the "water level" at a 1 gwei cap), or the network refuses every sponsored
+transaction that names it. We don't have that: the only PHRS available is the small diagnostic
+balance of the three assigned test accounts (about 0.02 each). So, as the challenge starter kit
+allows, the proof works like this:
+
+1. **`PharoShopSponsor` is tested locally** with 89 unit, fuzz and invariant tests covering all
+   12 `willPay` rules.
+2. **It is deployed to Atlantic**, and its `willPay` decisions are shown on chain by **calling it
+   directly** in ordinary transactions: approvals record quota and emit `Sponsored`, refusals
+   change nothing. In these the sender pays its own gas. They show the policy's decisions, not
+   gas sponsorship.
+3. **The required sponsored (type `0x53`) boundary cases run through the organizers'
+   ChallengeSponsor**, where accounts A and B have quotas and C has none, followed by Account
+   B's clean control transaction.
+
+The contract is ready to sponsor live as soon as a vault is funded: the operator calls
+`setVaultMaxGasPrice(1 gwei)` and `fundVault` with at least 20 PHRS, and nothing else changes.
+
+> **Note on sponsor addresses:** the official rules' resource table lists `0x78e4…dA66`
+> (TargetedSponsor) as the "core challenge sponsor". The starter kit says TargetedSponsor has
+> no per-sender quota and isn't used for the A/B/C exercises; the A/B/C budgets live on
+> ChallengeSponsor `0xfa21…431B`, which we confirmed on chain. We use ChallengeSponsor.
+
 ## Docs
 
+- [docs/ONCHAIN_PLAN.md](docs/ONCHAIN_PLAN.md): every on-chain action we plan, who pays and what it costs
 - [docs/RESEARCH.md](docs/RESEARCH.md): what we verified about `0x53`, `willPay`, the SponsorRegistry and test USDC, with sources
 - [docs/CHALLENGE.md](docs/CHALLENGE.md): the challenge rules we're building against
 - [docs/DESIGN.md](docs/DESIGN.md): UI direction
@@ -44,6 +73,8 @@ need to buy a gas token just to pay.
 | RPC | `https://atlantic.dplabs-internal.com` |
 | Explorer | https://atlantic.pharosscan.xyz |
 | SponsorRegistry | `0x6971878D08a820dCd2ac83a879752788aDE4F6C5` |
+| ChallengeSponsor (A/B/C quota exercises) | `0xfa219F1493D5ee63cEbC266327E40F0A299D431B` |
+| ReferenceApp (ChallengeSponsor's only allowed target) | `0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983` |
 | Test USDC (Circle) | `0xcfC8330f4BCAB529c625D12781b1C19466A9Fc8B` |
 
 Testnet only. No real funds. No keys are stored in this repository.
