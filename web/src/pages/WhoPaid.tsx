@@ -44,7 +44,7 @@ export function WhoPaidBox() {
   const submit = (e: FormEvent) => { e.preventDefault(); look(hash); };
 
   return (
-    <section className="panel">
+    <section className="panel" id="who-paid">
       <h2>Who paid?</h2>
       <p className="small">Paste any Atlantic transaction hash. The answer comes from its receipt and the sender’s balance just before and after.</p>
       <form className="whopaid-form" onSubmit={submit}>

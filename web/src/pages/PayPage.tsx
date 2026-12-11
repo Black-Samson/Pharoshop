@@ -144,7 +144,7 @@ export function PayPage({ id }: { id: bigint }) {
       </section>
 
       <section className="decisions" aria-label="Contract decisions">
-        <h2>Try to break it</h2>
+        <h2 id="break">Try to break it</h2>
         <div className="breaker-grid">
           {breakers.map((b) => (
             <button key={b.label} className="breaker" disabled={!!busy} onClick={() => run(b.label, b.ctx())}>
