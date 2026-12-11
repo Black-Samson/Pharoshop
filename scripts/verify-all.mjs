@@ -40,11 +40,11 @@ for (const [name, make] of steps) {
   }
   console.log(`\n══════ ${name} ══════`);
   const r = spawnSync(process.execPath, cmd, { stdio: 'inherit', env: process.env });
-  summary.push([name, r.status === 0 ? 'ok' : `stopped (exit ${r.status})`]);
-  if (r.status !== 0) break;
+  summary.push([name, r.status === 0 ? 'ok' : `${BROADCAST ? 'stopped' : 'problem'} (exit ${r.status})`]);
+  if (r.status !== 0 && BROADCAST) break; // a dry run keeps going so you see every problem at once
 }
 console.log('\n══════ summary ══════');
 for (const [name, s] of summary) console.log(`  ${name.padEnd(16)} ${s}`);
 const edgesOnOurs = !done('deploy');
 if (edgesOnOurs) console.log('\n(edges and verify-proof ran against our published deployment, because this folder has no sent deploy yet.)');
-process.exit(summary.some(([, s]) => s.startsWith('stopped')) ? 1 : 0);
+process.exit(summary.some(([, s]) => s.startsWith('stopped') || s.startsWith('problem')) ? 1 : 0);
