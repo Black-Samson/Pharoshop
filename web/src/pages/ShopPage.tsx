@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { readShop, readVault, refusalMessage, short, txUrl, type ShopInfo } from '../chain';
 import activityFile from '../data/proof-activity.json';
 import { LoadError, RefusalTable } from './common';
+import { WhoPaidBox } from './WhoPaid';
 
 const fmt = (wei: bigint, digits = 4) => {
   const n = Number(formatEther(wei)).toFixed(digits);
@@ -70,6 +71,8 @@ export function ShopPage({ id }: { id: bigint }) {
           </>
         )}
       </section>
+
+      <WhoPaidBox />
 
       <section className="panel">
         <h2>Decisions on chain</h2>

@@ -174,3 +174,54 @@ export async function check(ctx: Ctx): Promise<{ ok: boolean; reason: Refusal | 
 export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
 export const addrUrl = (a: string) => `${EXPLORER}/address/${a}`;
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+// ------------------------------------------------------------------------------------------------
+// "Who paid?": read a transaction's receipt and the sender's balance at block N−1 and N.
+// Raw JSON-RPC, because viem's formatters don't know type 0x53.
+// ------------------------------------------------------------------------------------------------
+const KNOWN: Record<string, string> = {
+  [SPONSOR.toLowerCase()]: 'PharoShopSponsor',
+  '0xfa219f1493d5ee63cebc266327e40f0a299d431b': 'ChallengeSponsor',
+  '0x0873e89858d3b08da1b7bd63a8846a12ffdb1356': 'FaucetSponsor',
+  '0x78e4f60a08118f57b63f063bac296cc38a4ada66': 'TargetedSponsor',
+};
+export const knownName = (a: string) => KNOWN[a.toLowerCase()] ?? null;
+
+async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+  const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await res.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result as T;
+}
+
+export type WhoPaid = {
+  hash: string; block: bigint; type: string; sponsored: boolean; status: 'success' | 'reverted';
+  sender: Address; payer: Address; gasUsed: bigint; price: bigint; fee: bigint; value: bigint;
+  senderDelta: bigint; paidBy: 'sponsor' | 'sender' | 'unclear';
+};
+
+export async function whoPaid(hash: string): Promise<WhoPaid | null> {
+  const tx = await rpc<Record<string, string> | null>('eth_getTransactionByHash', [hash]);
+  if (!tx) return null;
+  const rc = await rpc<Record<string, string> | null>('eth_getTransactionReceipt', [hash]);
+  if (!rc) return null;
+  const block = BigInt(rc.blockNumber);
+  const sender = tx.from as Address;
+  const [before, after] = await Promise.all([
+    rpc<string>('eth_getBalance', [sender, `0x${(block - 1n).toString(16)}`]),
+    rpc<string>('eth_getBalance', [sender, rc.blockNumber]),
+  ]);
+  const gasUsed = BigInt(rc.gasUsed);
+  const price = BigInt(rc.effectiveGasPrice ?? tx.gasPrice ?? 0);
+  const fee = gasUsed * price;
+  const value = BigInt(tx.value ?? 0);
+  const status = BigInt(rc.status) === 1n ? 'success' : 'reverted';
+  const senderDelta = BigInt(after) - BigInt(before);
+  const sponsored = tx.type === '0x53';
+  const payer = (sponsored && tx.payer ? tx.payer : sender) as Address;
+  const sentValue = status === 'success' ? value : 0n;
+  let paidBy: WhoPaid['paidBy'] = 'unclear';
+  if (sponsored && senderDelta === -sentValue) paidBy = 'sponsor';
+  else if (senderDelta === -(fee + sentValue)) paidBy = 'sender';
+  return { hash, block, type: tx.type, sponsored, status, sender, payer, gasUsed, price, fee, value, senderDelta, paidBy };
+}

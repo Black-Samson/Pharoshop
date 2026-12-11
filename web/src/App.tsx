@@ -15,7 +15,7 @@ export function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <a className="brand" href="/shop/1"><img src="/favicon.svg" alt="" width="28" height="28" />PharoShop</a>
+          <a className="brand" href="/shop/1"><img src="/favicon.svg" alt="" width="28" height="28" /><span className="brand-text">PharoShop</span></a>
           <nav className="tabs" aria-label="Shop">
             {[1n, 2n].map((s) => (
               <a key={s.toString()} href={here(s)} aria-current={s === id ? 'page' : undefined}>Shop {s === 1n ? 'A' : 'B'}</a>

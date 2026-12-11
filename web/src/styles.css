@@ -157,3 +157,19 @@ button { font-family: inherit; }
   .tabs a { padding: 6px 10px; min-height: 40px; }
   .switch { font-size: 13px; }
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.whopaid-form { display: flex; gap: 8px; margin: 10px 0 4px; }
+.whopaid-form input { flex: 1; min-width: 0; min-height: 44px; font: 14px var(--code); padding: 8px 10px; border: 1px solid #C9CDD8; border-radius: 8px; color: var(--ink); background: var(--surface); }
+.whopaid-form .btn { min-height: 44px; font-size: 16px; padding: 8px 18px; }
+.verdict-box { margin-top: 10px; border-radius: var(--radius); border: 1px solid var(--line); border-left: 4px solid var(--line); padding: 12px 14px; }
+.verdict-box.sponsor { border-left-color: var(--green); }
+.verdict-box.sponsor strong { color: var(--green); }
+.verdict-box.sender { border-left-color: var(--red); }
+.verdict-box.sender strong { color: var(--red); }
+.verdict-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0; font-size: 14px; }
+.verdict-box dt { color: var(--muted); }
+.verdict-box dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .verdict-box dl { grid-template-columns: 1fr; } .verdict-box dd { margin-bottom: 6px; } }
+@media (max-width: 400px) {
+  .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
